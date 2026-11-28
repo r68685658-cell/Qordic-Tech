@@ -77,6 +77,37 @@ export default function AboutPage() {
           </Reveal>
         </Container>
       </Section>
+      <Section as="section" className="bg-surface/55" id="company-video">
+        <Container className="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] lg:gap-12">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-violet-strong">
+              Our company
+            </p>
+            <h2
+              id="company-video-heading"
+              className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl"
+            >
+              Meet Qordic Technologies
+            </h2>
+            <p className="mt-4 max-w-prose leading-relaxed text-muted">
+              Get to know Qordic Technologies and the people and ideas behind
+              our digital services for businesses.
+            </p>
+          </div>
+          <div className="mx-0 w-full max-w-[calc(100vw-8rem)] rounded-[2rem] border border-violet/35 bg-page p-2 shadow-[0_24px_70px_rgb(37_99_235/12%)] sm:mx-auto sm:max-w-[26rem]">
+            <video
+              className="block h-auto w-full rounded-[1.5rem] bg-black"
+              controls
+              playsInline
+              preload="metadata"
+              aria-labelledby="company-video-heading"
+            >
+              <source src="/Qordic.mp4" type="video/mp4" />
+              Your browser does not support HTML video.
+            </video>
+          </div>
+        </Container>
+      </Section>
       <Section as="section" className="bg-surface/55" id="company-values">
         <Container>
           <div className="mb-9 text-center">
