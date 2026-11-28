@@ -78,21 +78,60 @@ export default function AboutPage() {
         </Container>
       </Section>
       <Section as="section" className="bg-surface/55" id="company-video">
-        <Container className="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] lg:gap-12">
-          <div className="max-w-2xl">
+        <Container className="grid min-w-0 items-center gap-8 min-[740px]:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] min-[740px]:gap-6 lg:gap-12">
+          <div className="relative isolate min-w-0 overflow-hidden rounded-panel border border-violet/25 bg-page/80 p-6 shadow-card sm:p-8 lg:p-9">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-16 -top-20 -z-10 size-48 rounded-full bg-violet/15 blur-3xl"
+            />
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-violet-strong">
-              Our company
+              ABOUT QORDIC
             </p>
             <h2
               id="company-video-heading"
               className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl"
             >
-              Meet Qordic Technologies
+              Technology that moves your{" "}
+              <span className="bg-brand-gradient bg-clip-text text-transparent">
+                business forward.
+              </span>
             </h2>
             <p className="mt-4 max-w-prose leading-relaxed text-muted">
-              Get to know Qordic Technologies and the people and ideas behind
-              our digital services for businesses.
+              Qordic Technologies helps businesses build their digital presence
+              and improve the way they work through practical technology
+              solutions, creative services, and modern digital experiences.
             </p>
+            <ul
+              className="mt-6 flex flex-wrap gap-2"
+              aria-label="Qordic services"
+            >
+              {[
+                "Website Development",
+                "Software Solutions",
+                "Graphic Designing",
+                "SEO",
+                "Video Editing",
+              ].map((service) => (
+                <li
+                  key={service}
+                  className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink"
+                >
+                  {service}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button to="/services" className="w-full sm:w-auto">
+                Explore Our Services
+              </Button>
+              <Button
+                to="/start-project"
+                variant="secondary"
+                className="w-full sm:w-auto"
+              >
+                Start a Project
+              </Button>
+            </div>
           </div>
           <div className="mx-0 w-full max-w-[calc(100vw-8rem)] rounded-[2rem] border border-violet/35 bg-page p-2 shadow-[0_24px_70px_rgb(37_99_235/12%)] sm:mx-auto sm:max-w-[26rem]">
             <video
