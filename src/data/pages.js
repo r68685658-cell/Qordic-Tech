@@ -9,7 +9,12 @@ const organizationSchema = {
   url: businessInfo.website,
   logo: {
     "@type": "ImageObject",
+    "@id": "https://qordictech.com/#logo",
     url: "https://qordictech.com/assets/brand/qordic-mark.png",
+    contentUrl: "https://qordictech.com/assets/brand/qordic-mark.png",
+    width: 512,
+    height: 512,
+    caption: "Qordic Technologies",
   },
   description: businessInfo.description,
   ...(businessInfo.socialProfiles.length
