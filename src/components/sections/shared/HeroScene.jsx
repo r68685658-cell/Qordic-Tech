@@ -1,4 +1,4 @@
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useInView, useReducedMotion } from "framer-motion";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -734,13 +734,50 @@ function QordicEcosystem({ reducedMotion }) {
   );
 }
 
+function WebGLContextLifecycle({
+  isInView,
+  reducedMotion,
+  setContextLost,
+}) {
+  const { gl, invalidate, setFrameloop } = useThree();
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      setContextLost(true);
+      setFrameloop("never");
+    };
+    const handleContextRestored = () => {
+      setContextLost(false);
+      setFrameloop(isInView && !reducedMotion ? "always" : "demand");
+      if (!isInView || reducedMotion) invalidate();
+    };
+
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
+    };
+  }, [gl, invalidate, isInView, reducedMotion, setContextLost, setFrameloop]);
+
+  return null;
+}
+
 export default function HeroScene({ eventSource }) {
   const reducedMotion = useReducedMotion();
   const sceneRef = useRef(null);
   const isInView = useInView(sceneRef, { margin: "100px 0px" });
+  const [contextLost, setContextLost] = useState(false);
+  const [hasBeenInView, setHasBeenInView] = useState(false);
   const [isCompact, setIsCompact] = useState(
     () => window.matchMedia("(max-width: 819px)").matches,
   );
+
+  useEffect(() => {
+    if (isInView) setHasBeenInView(true);
+  }, [isInView]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 819px)");
@@ -753,12 +790,8 @@ export default function HeroScene({ eventSource }) {
   return (
     <div ref={sceneRef} className="hero-canvas" aria-hidden="true">
       {isCompact || reducedMotion ? (
-        <div className="hero-static-visual">
-          <span className="hero-static-orbit hero-static-orbit-one" />
-          <span className="hero-static-orbit hero-static-orbit-two" />
-          <img src="/assets/brand/qordic-mark.png" alt="" />
-        </div>
-      ) : isInView && (
+        <StaticHeroVisual />
+      ) : hasBeenInView && (
         <Canvas
           camera={{ position: [0, 0, 6.1], fov: 42 }}
           dpr={[1, isCompact ? 1 : 1.4]}
@@ -777,15 +810,31 @@ export default function HeroScene({ eventSource }) {
               },
             });
           }}
-          frameloop={reducedMotion ? "demand" : "always"}
+          frameloop={
+            contextLost
+              ? "never"
+              : isInView && !reducedMotion
+                ? "always"
+                : "demand"
+          }
           gl={{ alpha: true, antialias: !isCompact, powerPreference: "low-power" }}
-          fallback={<div className="hero-scene-fallback" aria-hidden="true" />}
+          fallback={<StaticHeroVisual />}
           aria-hidden="true"
         >
           <Suspense fallback={null}>
+            <WebGLContextLifecycle
+              isInView={isInView}
+              reducedMotion={reducedMotion}
+              setContextLost={setContextLost}
+            />
             <QordicEcosystem reducedMotion={reducedMotion} />
           </Suspense>
         </Canvas>
+      )}
+      {!isCompact && !reducedMotion && contextLost && (
+        <div className="hero-context-fallback" aria-hidden="true">
+          <StaticHeroVisual />
+        </div>
       )}
     </div>
   );

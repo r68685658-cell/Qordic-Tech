@@ -53,9 +53,9 @@ export const pages = [
   {
     path: "/services",
     label: "Services",
-    title: "Our Services | Qordic Technologies",
+    title: "Software & Digital Services | Qordic Technologies",
     description:
-      "Explore Qordic Technologies services: custom and real-estate software, mobile apps, AI chatbots, websites and portals, BPO support, maintenance, graphic design, SEO and video editing.",
+      "Explore custom software, website and mobile app development, AI chatbots, real-estate software, BPO support, SEO, graphic design, video editing and ongoing support.",
   },
   {
     path: "/solutions",
@@ -76,7 +76,7 @@ export const pages = [
     label: "Global",
     title: "Global Delivery | Qordic Technologies",
     description:
-      "Discover Qordic Technologies global delivery approach, timezone-friendly coordination and 24/7 support coverage.",
+      "Discuss remote, timezone-aware delivery and support arrangements shaped around your team's operating hours and project needs.",
   },
   {
     path: "/about",
