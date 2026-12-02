@@ -1,6 +1,7 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useInView, useReducedMotion } from "framer-motion";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { StaticHeroVisual } from "./StaticHeroVisual.jsx";
 import {
   AdditiveBlending,
   BackSide,

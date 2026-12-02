@@ -6,6 +6,7 @@ import { Button } from "../../ui/Button.jsx";
 import { Container } from "../../ui/Container.jsx";
 import { Reveal } from "./Reveal.jsx";
 import { RotatingTagline } from "./RotatingTagline.jsx";
+import { StaticHeroVisual } from "./StaticHeroVisual.jsx";
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
@@ -207,12 +208,3 @@ function HeroVisual({ label }) {
   );
 }
 
-function StaticHeroVisual() {
-  return (
-    <div className="hero-static-visual">
-      <span className="hero-static-orbit hero-static-orbit-one" />
-      <span className="hero-static-orbit hero-static-orbit-two" />
-      <img src="/assets/brand/qordic-mark.png" alt="" />
-    </div>
-  );
-}
