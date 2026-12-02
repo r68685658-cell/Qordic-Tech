@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Button } from "../../ui/Button.jsx";
 import { Input } from "../../ui/Input.jsx";
 import { sendInquiryEmail } from "../../../lib/emailjs.js";
+import { trackSuccessfulLead } from "../../../lib/analytics.js";
 
 export function LeadForm({
   title,
@@ -69,6 +70,7 @@ export function LeadForm({
         ].filter(Boolean).join("\n"),
         honeyPot: values.website,
       });
+      trackSuccessfulLead(formType);
       setSubmission({
         status: "success",
         message: "Your inquiry was sent successfully. Thank you for contacting QORDIC Technologies.",

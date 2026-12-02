@@ -165,13 +165,12 @@ export function PageHero({
 function HeroVisual({ label }) {
   const visualRef = useRef(null);
   const reduceMotion = useReducedMotion();
-  const [isCompact, setIsCompact] = useState(
-    () => window.matchMedia("(max-width: 819px), (prefers-reduced-motion: reduce)").matches,
-  );
+  const [isCompact, setIsCompact] = useState(true);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 819px), (prefers-reduced-motion: reduce)");
     const updateCompactMode = () => setIsCompact(mediaQuery.matches);
+    updateCompactMode();
     mediaQuery.addEventListener("change", updateCompactMode);
     return () => mediaQuery.removeEventListener("change", updateCompactMode);
   }, []);

@@ -78,7 +78,7 @@ export default function AboutPage() {
         </Container>
       </Section>
       <Section as="section" className="bg-surface/55" id="company-video">
-        <Container className="grid min-w-0 items-center gap-8 min-[740px]:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] min-[740px]:gap-6 lg:gap-12">
+        <Container className="grid min-w-0 items-center gap-8 min-[1280px]:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] min-[1280px]:gap-12">
           <div className="relative isolate min-w-0 overflow-hidden rounded-panel border border-violet/25 bg-page/80 p-6 shadow-card sm:p-8 lg:p-9">
             <span
               aria-hidden="true"
@@ -139,8 +139,11 @@ export default function AboutPage() {
               controls
               playsInline
               preload="metadata"
+              poster="/assets/video/qordic-company-poster.jpg"
               aria-labelledby="company-video-heading"
             >
+              <source src="/assets/video/qordic-company.webm" type="video/webm" />
+              <source src="/assets/video/qordic-company.mp4" type="video/mp4" />
               <source src="/Qordic.mp4" type="video/mp4" />
               Your browser does not support HTML video.
             </video>

@@ -7,6 +7,18 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return "three-core";
+            if (/[\\/]node_modules[\\/]@react-three[\\/]fiber[\\/]/.test(id)) {
+              return "react-three-fiber";
+            }
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         "/api": {

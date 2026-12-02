@@ -1,18 +1,20 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export function TabsPanel({ items, label, initialTab, syncHash = false }) {
   const generatedId = useId();
   const tabsRef = useRef([]);
-  const hashId = syncHash ? window.location.hash.slice(1) : "";
-  const hashIndex = items.findIndex((item) => item.id === hashId);
-  const initialIndex =
-    hashIndex >= 0
-      ? hashIndex
-      : Math.max(0, items.findIndex((item) => item.id === initialTab));
+  const initialIndex = Math.max(0, items.findIndex((item) => item.id === initialTab));
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const activeItem = items[activeIndex];
   const tabId = (index) => `${generatedId}-tab-${items[index].id}`;
   const panelId = (index) => `${generatedId}-panel-${items[index].id}`;
+
+  useEffect(() => {
+    if (!syncHash) return;
+    const hashId = window.location.hash.slice(1);
+    const hashIndex = items.findIndex((item) => item.id === hashId);
+    if (hashIndex >= 0) setActiveIndex(hashIndex);
+  }, [items, syncHash]);
 
   function handleKeyDown(event) {
     const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];

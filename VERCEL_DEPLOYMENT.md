@@ -13,8 +13,10 @@ The root `vercel.json` defines two services:
 - `backend`: root `backend`, FastAPI entrypoint `app.main:app`.
 
 Public rewrite order is significant. `/api` and `/api/...` go to `backend`;
-the catch-all goes to `app`. The frontend service rewrites unmatched website
-routes to `/index.html` so React Router routes work on refresh. The backend
+the catch-all goes to `app`. The frontend build prerenders each React route to
+`dist/<route>/index.html`; named route rewrites point to those files so refreshes
+receive route-specific metadata and page content before React hydrates. Unknown
+paths are not rewritten to the homepage and should remain 404s. The backend
 receives the original `/api/...` path. Its existing routes already use the
 `/api` prefix, so no additional prefix is added and paths do not become
 `/api/api/...`.
@@ -74,11 +76,12 @@ production knowledge, conversations, or inquiries.
 4. Add the environment variables above to the appropriate service scopes.
 5. Review the routing configuration and deploy only after confirming the
    service names, public paths, and security settings.
-6. Verify `/`, a client route such as `/contact` after refresh, and
-   `/api/health/live`. Confirm it returns JSON with `backend: "online"` and
-   `provider_configured: true` without exposing credentials. Then check
-   `/api/health` and test a real chat request. Also inspect the app and backend
-   build/runtime logs.
+6. Verify `/`, `/about`, `/services`, and `/contact` return their own title,
+   canonical URL, and rendered page content in the initial HTML. Confirm an
+   unknown path returns 404, then verify `/api/health/live` returns JSON with
+   `backend: "online"` and `provider_configured: true` without exposing
+   credentials. Check `/api/health`, a real chat request, and the app/backend
+   build and runtime logs.
 
 This repository configuration has not been deployed to Vercel. A successful
 local build does not verify the Vercel project settings or a live deployment.

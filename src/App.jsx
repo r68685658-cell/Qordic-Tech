@@ -38,61 +38,67 @@ const routeComponents = {
 export default function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="min-h-[55vh]" aria-label="Loading page" />}>
-        <Routes>
+      <AppRoutes />
+    </BrowserRouter>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Suspense fallback={<div className="min-h-[55vh]" aria-label="Loading page" />}>
+      <Routes>
+        <Route
+          path="/admin/ai"
+          element={
+            <PageTransition>
+              <PageMeta
+                page={{
+                  title: "Private AI Console | Qordic Technologies",
+                  description: "Private administration page.",
+                  noindex: true,
+                }}
+              />
+              <AdminAIPage />
+            </PageTransition>
+          }
+        />
+        <Route element={<SiteLayout />}>
+          {pages.map((page) => {
+            const Page = routeComponents[page.path];
+
+            return (
+              <Route
+                key={page.path}
+                path={page.path}
+                element={
+                  <PageTransition>
+                    <PageMeta page={page} />
+                    <Page />
+                  </PageTransition>
+                }
+              />
+            );
+          })}
           <Route
-            path="/admin/ai"
+            path="*"
             element={
               <PageTransition>
                 <PageMeta
                   page={{
-                    title: "Private AI Console | Qordic Technologies",
-                    description: "Private administration page.",
+                    title: "Page not found | Qordic Technologies",
+                    description: "The requested page could not be found.",
                     noindex: true,
                   }}
                 />
-                <AdminAIPage />
+                <main id="main" className="flex-1 px-4 py-24 text-center">
+                  <h1 className="text-4xl font-bold">Page not found</h1>
+                </main>
               </PageTransition>
             }
           />
-          <Route element={<SiteLayout />}>
-            {pages.map((page) => {
-              const Page = routeComponents[page.path];
-
-              return (
-                <Route
-                  key={page.path}
-                  path={page.path}
-                  element={
-                    <PageTransition>
-                      <PageMeta page={page} />
-                      <Page />
-                    </PageTransition>
-                  }
-                />
-              );
-            })}
-            <Route
-              path="*"
-              element={
-                <PageTransition>
-                  <PageMeta
-                    page={{
-                      title: "Page not found | Qordic Technologies",
-                      description: "The requested page could not be found.",
-                      noindex: true,
-                    }}
-                  />
-                  <main id="main" className="flex-1 px-4 py-24 text-center">
-                    <h1 className="text-4xl font-bold">Page not found</h1>
-                  </main>
-                </PageTransition>
-              }
-            />
-          </Route>
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
 
