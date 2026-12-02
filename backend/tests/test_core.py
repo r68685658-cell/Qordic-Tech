@@ -1,6 +1,8 @@
 import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 from fastapi.testclient import TestClient
@@ -145,6 +147,314 @@ def test_admin_token_roundtrip_uses_json_payload(monkeypatch):
     )
 
     assert decoded["sub"] == "admin"
+
+
+def configure_dashboard_auth(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "DB_PATH", tmp_path / "dashboard.sqlite3")
+    monkeypatch.setattr(main, "ADMIN_EMAIL", "owner@example.com")
+    monkeypatch.setattr(main, "ADMIN_DASHBOARD_PASSWORD", "a-unique-admin-password")
+    monkeypatch.setattr(main, "ADMIN_SESSION_SECRET", "test-session-secret-with-more-than-32-characters")
+
+
+def test_dashboard_login_rate_limits_failed_credentials_and_protects_admin_apis(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+
+    with TestClient(main.app) as client:
+        assert client.get("/api/admin/dashboard/summary").status_code == 401
+        for credentials in (
+            {"email": "wrong@example.com", "password": "a-unique-admin-password"},
+            {"email": "owner@example.com", "password": "incorrect-password-123"},
+            {"email": "wrong@example.com", "password": "incorrect-password-123"},
+            {"email": "wrong@example.com", "password": "incorrect-password-123"},
+            {"email": "wrong@example.com", "password": "incorrect-password-123"},
+        ):
+            assert client.post(
+                "/api/admin/session/login",
+                json=credentials,
+                headers=origin,
+            ).status_code == 401
+
+        blocked = client.post(
+            "/api/admin/session/login",
+            json={"email": "wrong@example.com", "password": "incorrect-password-123"},
+            headers=origin,
+        )
+        assert blocked.status_code == 429
+
+        login = client.post(
+            "/api/admin/session/login",
+            json={"email": "OWNER@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        assert login.status_code == 200
+        assert login.json()["authenticated"] is True
+        assert "httponly" in login.headers["set-cookie"].lower()
+        assert login.json()["email"] == "owner@example.com"
+        assert client.get("/api/admin/session").json()["authenticated"] is True
+        assert client.get("/api/admin/dashboard/summary").status_code == 200
+
+        logout = client.post("/api/admin/session/logout", headers=origin)
+        assert logout.status_code == 200
+        assert client.get("/api/admin/session").status_code == 401
+
+
+def test_dashboard_session_expiration_revokes_access(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+
+    with TestClient(main.app) as client:
+        login = client.post(
+            "/api/admin/session/login",
+            json={"email": "owner@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        assert login.status_code == 200
+        with main.get_db() as db:
+            db.execute("UPDATE admin_sessions SET expires_at=?", (main.time.time() - 1,))
+
+        assert client.get("/api/admin/session").status_code == 401
+        assert client.get("/api/admin/dashboard/summary").status_code == 401
+
+
+def test_successful_lead_events_store_only_allowed_aggregate_types(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+
+    with TestClient(main.app) as client:
+        login = client.post(
+            "/api/admin/session/login",
+            json={"email": "owner@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        assert login.status_code == 200
+        event = client.post(
+            "/api/lead-events",
+            json={"form_type": "Project Estimate Request"},
+            headers=origin,
+        )
+        assert event.status_code == 201
+        summary = client.get("/api/admin/dashboard/summary").json()
+        assert summary["successful_form_submissions_30_days"] == 1
+        assert summary["successful_submissions_by_form"] == [
+            {"form_type": "Project Estimate Request", "count": 1}
+        ]
+        assert client.post(
+            "/api/lead-events",
+            json={"form_type": "Other", "message": "must not be stored"},
+            headers=origin,
+        ).status_code == 422
+
+
+def test_periodic_cleanup_expires_aggregate_lead_events(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "DB_PATH", tmp_path / "lead-expiration.sqlite3")
+    main.init_db()
+    old_event = main.datetime.fromtimestamp(
+        main.time.time() - 366 * 86400,
+        main.timezone.utc,
+    ).isoformat()
+    with main.get_db() as db:
+        db.execute(
+            "INSERT INTO lead_events(id,form_type,created_at) VALUES(?,?,?)",
+            ("expired-event", "Contact Message", old_event),
+        )
+
+    class StopCleanup(Exception):
+        pass
+
+    async def stop_after_cleanup(_delay):
+        raise StopCleanup
+
+    monkeypatch.setattr(main.asyncio, "sleep", stop_after_cleanup)
+    with pytest.raises(StopCleanup):
+        main.asyncio.run(main.expire_conversations_periodically())
+
+    with main.get_db() as db:
+        count = db.execute("SELECT COUNT(*) FROM lead_events").fetchone()[0]
+    assert count == 0
+
+
+def test_google_oauth_callback_validates_state_and_encrypts_tokens(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    monkeypatch.setattr(main, "GOOGLE_OAUTH_CLIENT_ID", "test-client-id")
+    monkeypatch.setattr(main, "GOOGLE_OAUTH_CLIENT_SECRET", "test-client-secret")
+    monkeypatch.setattr(
+        main,
+        "GOOGLE_OAUTH_REDIRECT_URL",
+        "https://qordictech.com/api/admin/google/callback",
+    )
+    origin = {"Origin": "http://testserver"}
+
+    class FakeResponse:
+        status_code = 200
+        is_success = True
+
+        def __init__(self, payload):
+            self.payload = payload
+
+        def json(self):
+            return self.payload
+
+    class FakeAsyncClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def post(self, *_args, **_kwargs):
+            return FakeResponse({
+                "access_token": "access-token-test",
+                "refresh_token": "refresh-token-test",
+                "expires_in": 3600,
+            })
+
+        async def get(self, *_args, **_kwargs):
+            return FakeResponse({"email": "owner@gmail.com"})
+
+    monkeypatch.setattr(main.httpx, "AsyncClient", FakeAsyncClient)
+
+    with TestClient(main.app, follow_redirects=False) as client:
+        login = client.post(
+            "/api/admin/session/login",
+            json={"email": "owner@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        assert login.status_code == 200
+        connect = client.get("/api/admin/google/search-console/connect")
+        assert connect.status_code == 302
+        state = parse_qs(urlparse(connect.headers["location"]).query)["state"][0]
+
+        invalid_state = client.get(
+            "/api/admin/google/callback",
+            params={"code": "fake-code", "state": "not-the-oauth-state"},
+        )
+        assert invalid_state.status_code == 303
+        assert invalid_state.headers["location"] == "/admin/login?google=invalid-state"
+
+        callback = client.get(
+            "/api/admin/google/callback",
+            params={"code": "fake-code", "state": state},
+        )
+        assert callback.status_code == 303
+        assert callback.headers["location"] == "/admin/dashboard?google=search-console-connected"
+        with main.get_db() as db:
+            row = db.execute(
+                "SELECT account_email,access_token_enc,refresh_token_enc FROM google_connections WHERE provider='search-console'"
+            ).fetchone()
+        assert row["account_email"] == "owner@gmail.com"
+        assert row["access_token_enc"] != "access-token-test"
+        assert row["refresh_token_enc"] != "refresh-token-test"
+        assert main.decrypt_google_token(row["access_token_enc"]) == "access-token-test"
+        assert main.decrypt_google_token(row["refresh_token_enc"]) == "refresh-token-test"
+        status = client.get("/api/admin/google/status").json()
+        assert status["search-console"]["connected"] is True
+        assert status["search-console"]["account_email"] == "owner@gmail.com"
+
+
+def test_google_reports_transform_mocked_search_console_and_ga4_data(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+    end_date = date.today()
+    start_date = end_date - timedelta(days=6)
+
+    async def fake_google_api_request(provider, _url, method="GET", payload=None):
+        if provider == "search-console":
+            dimensions = (payload or {}).get("dimensions", [])
+            if not dimensions:
+                return {"rows": [{"clicks": 5, "impressions": 50, "ctr": 0.1, "position": 3.2}]}
+            values = {
+                "date": "20261125",
+                "query": "qordic technologies",
+                "page": "https://qordictech.com/",
+                "country": "pak",
+                "device": "MOBILE",
+            }
+            return {
+                "rows": [{
+                    "keys": [values[dimensions[0]]],
+                    "clicks": 5,
+                    "impressions": 50,
+                    "ctr": 0.1,
+                    "position": 3.2,
+                }]
+            }
+
+        report_payload = payload or {}
+        dimensions = [item["name"] for item in report_payload.get("dimensions", [])]
+        metrics = [item["name"] for item in report_payload["metrics"]]
+        if not dimensions:
+            values = {
+                "activeUsers": "10",
+                "totalUsers": "12",
+                "sessions": "20" if metrics == ["sessions"] else "18",
+                "screenPageViews": "40",
+                "engagedSessions": "15",
+                "engagementRate": "0.75",
+                "averageEngagementTime": "22.5",
+            }
+            return {"rows": [{"metricValues": [{"value": values[name]} for name in metrics]}]}
+        dimension_values = {
+            "date": "20261125",
+            "sessionSourceMedium": "google / organic",
+            "landingPagePlusQueryString": "/",
+            "country": "Pakistan",
+            "deviceCategory": "mobile",
+        }
+        metric_values = {
+            "sessions": "20",
+            "screenPageViews": "40",
+            "activeUsers": "10",
+        }
+        return {
+            "rows": [{
+                "dimensionValues": [{"value": dimension_values[name]} for name in dimensions],
+                "metricValues": [{"value": metric_values[name]} for name in metrics],
+            }]
+        }
+
+    monkeypatch.setattr(main, "google_api_request", fake_google_api_request)
+
+    with TestClient(main.app) as client:
+        login = client.post(
+            "/api/admin/session/login",
+            json={"email": "owner@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        assert login.status_code == 200
+        now = main.now_iso()
+        with main.get_db() as db:
+            for provider in ("search-console", "analytics"):
+                property_id = "123456789" if provider == "analytics" else "sc-domain:qordictech.com"
+                db.execute(
+                    """INSERT INTO google_connections
+                       (provider,account_email,access_token_enc,refresh_token_enc,access_expires_at,
+                        property_id,property_label,updated_at)
+                       VALUES(?,?,?,?,?,?,?,?)""",
+                    (provider, "owner@gmail.com", "access", "refresh", 0, property_id, "Test property", now),
+                )
+
+        date_query = f"start_date={start_date.isoformat()}&end_date={end_date.isoformat()}"
+        search_report = client.get(
+            f"/api/admin/google/search-console/report?{date_query}"
+        )
+        assert search_report.status_code == 200
+        search_data = search_report.json()
+        assert search_data["metrics"]["clicks"] == 5
+        assert search_data["metrics"]["ctr"] == pytest.approx(0.1)
+        assert search_data["top_queries"][0]["query"] == "qordic technologies"
+        assert search_data["devices"][0]["device"] == "MOBILE"
+
+        analytics_report = client.get(f"/api/admin/google/analytics/report?{date_query}")
+        assert analytics_report.status_code == 200
+        analytics_data = analytics_report.json()
+        assert analytics_data["metrics"]["active_users"] == 10
+        assert analytics_data["metrics"]["organic_sessions"] == 20
+        assert analytics_data["landing_pages"][0]["landingPagePlusQueryString"] == "/"
+        assert analytics_data["devices"][0]["deviceCategory"] == "mobile"
 
 
 @pytest.mark.parametrize(

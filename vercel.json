@@ -7,9 +7,8 @@
       "buildCommand": "npm run build",
       "outputDirectory": "dist",
       "rewrites": [
-        { "source": "/admin", "destination": "/index.html" },
-        { "source": "/admin/login", "destination": "/index.html" },
-        { "source": "/admin/dashboard", "destination": "/index.html" },
+        { "source": "/admin/login", "destination": "/admin/login/index.html" },
+        { "source": "/admin/dashboard", "destination": "/admin/dashboard/index.html" },
         { "source": "/services", "destination": "/services/index.html" },
         { "source": "/solutions", "destination": "/solutions/index.html" },
         { "source": "/process", "destination": "/process/index.html" },
@@ -164,7 +163,8 @@
     { "source": "/privacy/", "destination": "/privacy", "permanent": true },
     { "source": "/terms/", "destination": "/terms", "permanent": true },
     { "source": "/admin/ai/", "destination": "/admin/ai", "permanent": true },
-    { "source": "/admin/", "destination": "/admin", "permanent": true },
+    { "source": "/admin", "destination": "/admin/login", "permanent": false },
+    { "source": "/admin/", "destination": "/admin/login", "permanent": false },
     { "source": "/admin/login/", "destination": "/admin/login", "permanent": true },
     { "source": "/admin/dashboard/", "destination": "/admin/dashboard", "permanent": true },
     {

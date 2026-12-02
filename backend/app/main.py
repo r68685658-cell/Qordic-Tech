@@ -825,8 +825,13 @@ async def lifespan(_: FastAPI):
 async def expire_conversations_periodically() -> None:
     while True:
         cutoff = datetime.fromtimestamp(time.time() - RETENTION_DAYS * 86400, timezone.utc).isoformat()
+        lead_event_cutoff = datetime.fromtimestamp(
+            time.time() - 365 * 86400,
+            timezone.utc,
+        ).isoformat()
         with get_db() as db:
             db.execute("DELETE FROM conversations WHERE updated_at < ?", (cutoff,))
+            db.execute("DELETE FROM lead_events WHERE created_at < ?", (lead_event_cutoff,))
         await asyncio.sleep(3600)
 
 
@@ -1026,8 +1031,14 @@ async def dashboard_login(
     require_admin_dashboard_config()
     require_same_origin(request)
     client_ip = request.client.host if request.client else "unknown"
-    email_matches = hmac.compare_digest(body.email, ADMIN_EMAIL.casefold())
-    password_matches = hmac.compare_digest(body.password, ADMIN_DASHBOARD_PASSWORD)
+    email_matches = hmac.compare_digest(
+        body.email.casefold().encode("utf-8"),
+        ADMIN_EMAIL.casefold().encode("utf-8"),
+    )
+    password_matches = hmac.compare_digest(
+        body.password.encode("utf-8"),
+        ADMIN_DASHBOARD_PASSWORD.encode("utf-8"),
+    )
     if not (email_matches & password_matches):
         enforce_rate_limit(
             f"dashboard-login:{client_ip}",
@@ -1236,7 +1247,14 @@ async def google_oauth_callback(
             f"/admin/dashboard?google={quote(provider)}-exchange-error",
             status_code=303,
         )
-    token_payload = token_response.json()
+    try:
+        token_payload = token_response.json()
+    except ValueError:
+        logger.warning("Google OAuth code exchange returned invalid JSON")
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-invalid-token",
+            status_code=303,
+        )
     access_token = token_payload.get("access_token")
     if not isinstance(access_token, str) or not access_token:
         return RedirectResponse(
@@ -1261,7 +1279,15 @@ async def google_oauth_callback(
             f"/admin/dashboard?google={quote(provider)}-identity-error",
             status_code=303,
         )
-    account_email = identity_response.json().get("email")
+    try:
+        identity_payload = identity_response.json()
+    except ValueError:
+        logger.warning("Google account identity returned invalid JSON")
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-identity-error",
+            status_code=303,
+        )
+    account_email = identity_payload.get("email")
     if not isinstance(account_email, str) or not account_email:
         return RedirectResponse(
             f"/admin/dashboard?google={quote(provider)}-identity-error",
@@ -1623,10 +1649,11 @@ async def analytics_report(
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "dateRanges": date_range,
-            "dimensions": [{"name": name} for name in dimensions],
             "metrics": [{"name": name} for name in metrics],
             "limit": str(limit),
         }
+        if dimensions:
+            payload["dimensions"] = [{"name": name} for name in dimensions]
         if dimension_filter:
             payload["dimensionFilter"] = dimension_filter
         return await google_api_request("analytics", base_url, method="POST", payload=payload)

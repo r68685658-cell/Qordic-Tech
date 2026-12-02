@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -253,13 +253,15 @@ export default function AdminDashboardPage() {
     setDashboardError("");
     try {
       const currentSession = await requestJson("/api/admin/session");
-      setSession(currentSession);
       const [nextSummary, nextStatus] = await Promise.all([
         requestJson("/api/admin/dashboard/summary"),
         requestJson("/api/admin/google/status"),
       ]);
-      setSummary(nextSummary);
-      setGoogleStatus(nextStatus);
+      startTransition(() => {
+        setSession(currentSession);
+        setSummary(nextSummary);
+        setGoogleStatus(nextStatus);
+      });
       const nextProperties = { "search-console": [], analytics: [] };
       await Promise.all(Object.entries(nextStatus)
         .filter(([key, status]) => key !== "oauth_configured" && status.connected)
@@ -272,8 +274,10 @@ export default function AdminDashboardPage() {
             else setAnalyticsError(error.message);
           }
         }));
-      setProperties(nextProperties);
-      setReportVersion((version) => version + 1);
+      startTransition(() => {
+        setProperties(nextProperties);
+        setReportVersion((version) => version + 1);
+      });
     } catch (error) {
       if (error.status === 401) {
         navigate("/admin/login", { replace: true });
@@ -281,8 +285,10 @@ export default function AdminDashboardPage() {
       }
       setDashboardError(error.message || "Unable to load the dashboard.");
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      startTransition(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
     }
   }, [navigate]);
 
@@ -295,11 +301,14 @@ export default function AdminDashboardPage() {
     const params = new URLSearchParams(location.search);
     const result = params.get("google");
     if (result) {
-      const message = result.endsWith("-connected")
-        ? "Google account connected. Choose a property to load its reports."
-        : `Google connection status: ${result.replaceAll("-", " ")}.`;
-      if (result.startsWith("search-console")) setSearchError(message);
-      else if (result.startsWith("analytics")) setAnalyticsError(message);
+      if (result.endsWith("-connected")) {
+        setSearchError("");
+        setAnalyticsError("");
+      } else {
+        const message = `Google connection status: ${result.replaceAll("-", " ")}.`;
+        if (result.startsWith("search-console")) setSearchError(message);
+        else if (result.startsWith("analytics")) setAnalyticsError(message);
+      }
       loadDashboard(true);
       navigate("/admin/dashboard", { replace: true });
     }
@@ -316,16 +325,16 @@ export default function AdminDashboardPage() {
       if (sc?.connected && sc.property_id) {
         setSearchError("");
         try {
-          const [report, sitemapResult] = await Promise.all([
-            requestJson(`/api/admin/google/search-console/report?${query}`),
-            requestJson("/api/admin/google/search-console/sitemaps"),
-          ]);
-          if (active) {
-            setSearchReport(report);
-            setSitemaps(sitemapResult.sitemaps || []);
-          }
+          const report = await requestJson(`/api/admin/google/search-console/report?${query}`);
+          if (active) setSearchReport(report);
         } catch (error) {
           if (active) setSearchError(error.message);
+        }
+        try {
+          const sitemapResult = await requestJson("/api/admin/google/search-console/sitemaps");
+          if (active) setSitemaps(sitemapResult.sitemaps || []);
+        } catch (error) {
+          if (active) setSearchError((current) => current || error.message);
         }
       } else {
         setSearchReport(null);
@@ -400,6 +409,7 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center text-muted">
+        <h1 className="sr-only">Admin dashboard</h1>
         <LoaderCircle className="animate-spin" size={26} aria-label="Loading admin dashboard" />
       </main>
     );
@@ -563,7 +573,19 @@ export default function AdminDashboardPage() {
               rows={searchReport?.top_queries}
             />
           </Panel>
-          <Panel title="Top landing pages" description="GA4 landing pages and sessions.">
+          <Panel title="Top Search Console pages" description="Pages receiving clicks from Google Search.">
+            <DataTable
+              columns={[
+                { key: "page", label: "Page" },
+                { key: "clicks", label: "Clicks", render: (value) => formatNumber(value) },
+                { key: "impressions", label: "Impressions", render: (value) => formatNumber(value) },
+                { key: "position", label: "Position", render: (value) => formatNumber(value, 1) },
+              ]}
+              emptyText="Connect Search Console and select a property to see top pages."
+              rows={searchReport?.top_pages}
+            />
+          </Panel>
+          <Panel title="Top GA4 landing pages" description="Landing pages and sessions reported by Google Analytics 4.">
             <DataTable
               columns={[
                 { key: "landingPagePlusQueryString", label: "Landing page" },
@@ -611,12 +633,27 @@ export default function AdminDashboardPage() {
               </p>
             )}
           </Panel>
-          <Panel title="Traffic breakdowns" description="Actual GA4 traffic sources, countries, and devices.">
+          <Panel title="Search Console countries & devices" description="Search clicks attributed by Google Search Console.">
+            {searchReport ? (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Breakdown title="Countries by clicks" rows={searchReport.countries} nameKey="country" valueKey="clicks" />
+                <Breakdown title="Devices by clicks" rows={searchReport.devices} nameKey="device" valueKey="clicks" />
+              </div>
+            ) : (
+              <p className="rounded-xl bg-surface-soft px-4 py-8 text-center text-sm text-muted">Connect Search Console to view country and device data.</p>
+            )}
+          </Panel>
+        </div>
+
+        <div className="mb-8 grid gap-4">
+          <Panel title="GA4 traffic breakdowns" description="Actual Analytics traffic sources, countries, and devices.">
             {analyticsReport ? (
               <div className="grid gap-5">
-                <Breakdown title="Traffic sources" rows={analyticsReport.traffic_sources} nameKey="sessionSourceMedium" valueKey="sessions" />
-                <Breakdown title="Countries" rows={analyticsReport.countries} nameKey="country" valueKey="sessions" />
-                <Breakdown title="Devices" rows={analyticsReport.devices} nameKey="deviceCategory" valueKey="sessions" />
+                <div className="grid gap-5 sm:grid-cols-3">
+                  <Breakdown title="Traffic sources" rows={analyticsReport.traffic_sources} nameKey="sessionSourceMedium" valueKey="sessions" />
+                  <Breakdown title="Countries" rows={analyticsReport.countries} nameKey="country" valueKey="sessions" />
+                  <Breakdown title="Devices" rows={analyticsReport.devices} nameKey="deviceCategory" valueKey="sessions" />
+                </div>
               </div>
             ) : (
               <p className="rounded-xl bg-surface-soft px-4 py-8 text-center text-sm text-muted">Connect GA4 to view its traffic breakdowns.</p>

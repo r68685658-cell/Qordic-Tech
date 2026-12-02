@@ -159,7 +159,33 @@ try {
     await writeFile(destination, html, "utf8");
   }
 
-  console.log(`Prerendered ${pages.length} routes with route-specific head and page content.`);
+  for (const routePath of ["/admin/login", "/admin/dashboard"]) {
+    const helmetContext = {};
+    const tree = createElement(
+      HelmetProvider,
+      { context: helmetContext },
+      createElement(
+        ThemeProvider,
+        null,
+        createElement(
+          StaticRouter,
+          { location: routePath },
+          createElement(AppRoutes),
+        ),
+      ),
+    );
+    const markup = await renderMarkup(tree);
+    if (!markup.includes("<h1")) {
+      throw new Error(`The prerendered private route has no visible heading: ${routePath}`);
+    }
+
+    const html = createDocument(template, markup, helmetContext.helmet, routePath);
+    const destination = path.join(outputDirectory, routePath.slice(1), "index.html");
+    await mkdir(path.dirname(destination), { recursive: true });
+    await writeFile(destination, html, "utf8");
+  }
+
+  console.log(`Prerendered ${pages.length + 2} routes with route-specific head and page content.`);
 } finally {
   await vite.close();
 }

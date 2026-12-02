@@ -90,6 +90,41 @@ test("Vercel maps each React route to its generated static HTML", () => {
   }
 });
 
+test("Vercel serves admin routes from the app without indexing them", () => {
+  const expectedDestinations = {
+    "/admin/login": "/admin/login/index.html",
+    "/admin/dashboard": "/admin/dashboard/index.html",
+  };
+  for (const [route, destination] of Object.entries(expectedDestinations)) {
+    const rewrite = vercelConfig.services.app.rewrites.find(
+      (item) => item.source === route,
+    );
+    assert.ok(rewrite, `Missing app rewrite for ${route}`);
+    assert.equal(rewrite.destination, destination);
+  }
+  assert.ok(vercelConfig.redirects.some(
+    (item) => item.source === "/admin" && item.destination === "/admin/login",
+  ));
+  assert.ok(vercelConfig.headers.some(
+    (item) => item.source === "/admin"
+      && item.headers.some((header) => header.key === "X-Robots-Tag" && header.value === "noindex, nofollow"),
+  ));
+  assert.ok(vercelConfig.headers.some(
+    (item) => item.source === "/admin/(.*)"
+      && item.headers.some((header) => header.key === "X-Robots-Tag" && header.value === "noindex, nofollow"),
+  ));
+});
+
+for (const routePath of ["/admin/login", "/admin/dashboard"]) {
+  test(`prerenders ${routePath} as private, route-specific HTML`, async () => {
+    const routeDirectory = path.join(outputDirectory, routePath.slice(1));
+    const html = await readFile(path.join(routeDirectory, "index.html"), "utf8");
+    assert.match(html, /<meta\b[^>]*name="robots"[^>]*content="noindex, follow"/);
+    assert.match(html, /<h1\b/);
+    assert.doesNotMatch(html, /rel="canonical"/);
+  });
+}
+
 test("homepage Organization JSON-LD matches visible company content and logo", async () => {
   const html = await routeHtml("/");
   const jsonLdBlocks = [...html.matchAll(
