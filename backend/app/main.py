@@ -17,17 +17,18 @@ import time
 import uuid
 import zipfile
 from contextlib import asynccontextmanager, contextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Annotated, Any, Iterator
-from urllib.parse import urlparse
+from urllib.parse import quote, urlencode, urlparse, urlsplit
 
 import httpx
+from cryptography.fernet import Fernet, InvalidToken
 from bs4 import BeautifulSoup
 from docx import Document
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from pypdf import PdfReader
 from dotenv import load_dotenv
@@ -49,6 +50,12 @@ DATA_DIR = default_data_dir(BASE_DIR)
 DB_PATH = Path(os.getenv("QORDIC_DATABASE_PATH", str(DATA_DIR / "qordic-ai.sqlite3")))
 ADMIN_PASSWORD = os.getenv("QORDIC_ADMIN_PASSWORD", "")
 JWT_SECRET = os.getenv("QORDIC_JWT_SECRET", "")
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip()
+ADMIN_DASHBOARD_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+ADMIN_SESSION_SECRET = os.getenv("ADMIN_SESSION_SECRET", "")
+GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "")
+GOOGLE_OAUTH_REDIRECT_URL = os.getenv("GOOGLE_OAUTH_REDIRECT_URL", "").strip()
 AI_BASE_URL = os.getenv("QORDIC_AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 AI_API_KEY = os.getenv("QORDIC_AI_API_KEY", "")
 AI_CHAT_MODEL = os.getenv("QORDIC_AI_CHAT_MODEL", "gpt-4o-mini")
@@ -71,6 +78,20 @@ MAX_MESSAGE_CHARS = 4000
 MAX_HISTORY = 20
 MAX_LOGIN_ATTEMPTS = 8
 RATE_WINDOW_SECONDS = 60
+ADMIN_SESSION_COOKIE = "qordic_admin_session"
+ADMIN_SESSION_SECONDS = 8 * 60 * 60
+ADMIN_LOGIN_WINDOW_SECONDS = 15 * 60
+ADMIN_LOGIN_MAX_ATTEMPTS = 5
+GOOGLE_CONNECTIONS = {
+    "search-console": {
+        "scope": "https://www.googleapis.com/auth/webmasters.readonly openid email",
+        "api_base": "https://www.googleapis.com/webmasters/v3",
+    },
+    "analytics": {
+        "scope": "https://www.googleapis.com/auth/analytics.readonly openid email",
+        "api_base": "https://analyticsdata.googleapis.com/v1beta",
+    },
+}
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md"}
 _provider_health_checked_at = 0.0
 _provider_health_status = "not_configured"
@@ -159,11 +180,41 @@ def init_db() -> None:
                 consent_at TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS admin_sessions (
+                token_hash TEXT PRIMARY KEY,
+                created_at REAL NOT NULL,
+                expires_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS google_oauth_states (
+                state_hash TEXT PRIMARY KEY,
+                provider TEXT NOT NULL,
+                session_hash TEXT NOT NULL,
+                expires_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS google_connections (
+                provider TEXT PRIMARY KEY,
+                account_email TEXT NOT NULL,
+                access_token_enc TEXT NOT NULL,
+                refresh_token_enc TEXT NOT NULL,
+                access_expires_at REAL NOT NULL,
+                property_id TEXT NOT NULL DEFAULT '',
+                property_label TEXT NOT NULL DEFAULT '',
+                last_successful_update TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS lead_events (
+                id TEXT PRIMARY KEY,
+                form_type TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS idx_chunks_knowledge ON chunks(knowledge_id);
             CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id, created_at);
             CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(created_at);
             CREATE INDEX IF NOT EXISTS idx_rate_limits_key ON rate_limits(rate_key, created_at);
             CREATE INDEX IF NOT EXISTS idx_project_inquiries_created ON project_inquiries(created_at);
+            CREATE INDEX IF NOT EXISTS idx_admin_sessions_expiry ON admin_sessions(expires_at);
+            CREATE INDEX IF NOT EXISTS idx_google_oauth_states_expiry ON google_oauth_states(expires_at);
+            CREATE INDEX IF NOT EXISTS idx_lead_events_created ON lead_events(created_at);
             """
         )
         message_columns = {row["name"] for row in db.execute("PRAGMA table_info(messages)")}
@@ -232,6 +283,92 @@ async def require_admin(request: Request) -> str:
     if not token or not verify_token(token):
         raise HTTPException(status_code=401, detail="Admin authentication required.")
     return "admin"
+
+
+def admin_dashboard_auth_is_configured() -> bool:
+    return (
+        bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", ADMIN_EMAIL))
+        and len(ADMIN_DASHBOARD_PASSWORD) >= 16
+        and len(ADMIN_SESSION_SECRET) >= 32
+        and not ADMIN_DASHBOARD_PASSWORD.startswith("replace-with-")
+        and not ADMIN_SESSION_SECRET.startswith("replace-with-")
+    )
+
+
+def require_admin_dashboard_config() -> None:
+    if not admin_dashboard_auth_is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Admin login is not configured. Set ADMIN_EMAIL, ADMIN_PASSWORD (16+ characters), and ADMIN_SESSION_SECRET (32+ random characters) on the backend.",
+        )
+
+
+def admin_session_digest(token: str) -> str:
+    return hmac.new(
+        ADMIN_SESSION_SECRET.encode(),
+        token.encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def google_token_cipher() -> Fernet:
+    require_admin_dashboard_config()
+    key_material = hmac.new(
+        ADMIN_SESSION_SECRET.encode(),
+        b"qordic-google-oauth-token-encryption-v1",
+        hashlib.sha256,
+    ).digest()
+    return Fernet(base64.urlsafe_b64encode(key_material))
+
+
+def encrypt_google_token(token: str) -> str:
+    return google_token_cipher().encrypt(token.encode()).decode()
+
+
+def decrypt_google_token(token: str) -> str:
+    try:
+        return google_token_cipher().decrypt(token.encode()).decode()
+    except InvalidToken as error:
+        logger.exception("Could not decrypt a stored Google OAuth token")
+        raise HTTPException(
+            status_code=503,
+            detail="Google connection credentials could not be decrypted. Reconnect the Google account.",
+        ) from error
+
+
+def require_same_origin(request: Request) -> None:
+    origin = request.headers.get("origin", "")
+    if not origin:
+        raise HTTPException(status_code=403, detail="A same-origin request is required.")
+    origin_parts = urlsplit(origin)
+    forwarded_host = request.headers.get("x-forwarded-host", "")
+    expected_host = (forwarded_host or request.headers.get("host", request.url.netloc))
+    expected_host = expected_host.split(",", 1)[0].strip().lower()
+    if (
+        origin_parts.scheme not in {"http", "https"}
+        or origin_parts.netloc.lower() != expected_host
+        or (os.getenv("VERCEL") == "1" and origin_parts.scheme != "https")
+    ):
+        raise HTTPException(status_code=403, detail="A same-origin request is required.")
+
+
+async def require_admin_session(request: Request) -> str:
+    require_admin_dashboard_config()
+    token = request.cookies.get(ADMIN_SESSION_COOKIE, "")
+    if not token:
+        raise HTTPException(status_code=401, detail="Admin session required.")
+    token_hash = admin_session_digest(token)
+    with get_db() as db:
+        row = db.execute(
+            "SELECT expires_at FROM admin_sessions WHERE token_hash=?",
+            (token_hash,),
+        ).fetchone()
+        if row and row["expires_at"] <= time.time():
+            db.execute("DELETE FROM admin_sessions WHERE token_hash=?", (token_hash,))
+            row = None
+    if not row:
+        raise HTTPException(status_code=401, detail="Admin session expired. Please sign in again.")
+    return ADMIN_EMAIL
 
 
 def enforce_rate_limit(key: str, limit: int, window: int = RATE_WINDOW_SECONDS) -> None:
@@ -524,6 +661,44 @@ class LoginBody(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class DashboardLoginBody(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=256)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value: Any) -> Any:
+        return value.strip().casefold() if isinstance(value, str) else value
+
+
+class LeadEventBody(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), min_length=1, max_length=80)
+    form_type: str = Field(min_length=1, max_length=80)
+
+    @field_validator("form_type", mode="before")
+    @classmethod
+    def normalize_form_type(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+
+class GooglePropertyBody(BaseModel):
+    property_id: str = Field(min_length=1, max_length=512)
+
+    @field_validator("property_id", mode="before")
+    @classmethod
+    def normalize_property_id(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+
+class GoogleInspectionBody(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
+
+    @field_validator("url", mode="before")
+    @classmethod
+    def normalize_url(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+
 class KnowledgeBody(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     category: str = Field(min_length=1, max_length=80)
@@ -717,6 +892,863 @@ async def login(body: LoginBody, request: Request) -> dict[str, str]:
     return {
         "token": encode_token({"sub": "admin", "exp": int(time.time()) + 8 * 60 * 60}),
         "token_type": "bearer",
+    }
+
+
+def google_provider_config(provider: str) -> dict[str, str]:
+    config = GOOGLE_CONNECTIONS.get(provider)
+    if not config:
+        raise HTTPException(status_code=404, detail="Unknown Google service.")
+    return config
+
+
+def require_google_oauth_config() -> None:
+    if not (
+        GOOGLE_OAUTH_CLIENT_ID
+        and GOOGLE_OAUTH_CLIENT_SECRET
+        and GOOGLE_OAUTH_REDIRECT_URL
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="Google OAuth is not configured on the backend.",
+        )
+    if os.getenv("VERCEL") == "1" and not GOOGLE_OAUTH_REDIRECT_URL.startswith("https://"):
+        raise HTTPException(status_code=503, detail="Google OAuth redirect URL must use HTTPS.")
+
+
+async def google_access_token(provider: str, force_refresh: bool = False) -> str:
+    google_provider_config(provider)
+    with get_db() as db:
+        connection = db.execute(
+            "SELECT * FROM google_connections WHERE provider=?",
+            (provider,),
+        ).fetchone()
+    if not connection:
+        raise HTTPException(status_code=409, detail="Connect this Google service first.")
+    if not force_refresh and connection["access_expires_at"] > time.time() + 60:
+        return decrypt_google_token(connection["access_token_enc"])
+
+    require_google_oauth_config()
+    refresh_token = decrypt_google_token(connection["refresh_token_enc"])
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "client_id": GOOGLE_OAUTH_CLIENT_ID,
+                    "client_secret": GOOGLE_OAUTH_CLIENT_SECRET,
+                    "refresh_token": refresh_token,
+                    "grant_type": "refresh_token",
+                },
+            )
+    except httpx.RequestError as error:
+        logger.warning("Google OAuth token refresh failed: %s", type(error).__name__)
+        raise HTTPException(status_code=502, detail="Google could not refresh the connection. Try reconnecting.") from error
+    if not response.is_success:
+        logger.warning("Google OAuth refresh returned HTTP %s", response.status_code)
+        raise HTTPException(status_code=401, detail="Google access expired. Reconnect this account.")
+    payload = response.json()
+    access_token = payload.get("access_token")
+    if not isinstance(access_token, str) or not access_token:
+        raise HTTPException(status_code=502, detail="Google returned an invalid access token.")
+    expires_at = time.time() + max(int(payload.get("expires_in", 3600)), 60)
+    refreshed_token = payload.get("refresh_token")
+    with get_db() as db:
+        db.execute(
+            """UPDATE google_connections
+               SET access_token_enc=?,refresh_token_enc=?,access_expires_at=?,updated_at=?
+               WHERE provider=?""",
+            (
+                encrypt_google_token(access_token),
+                encrypt_google_token(refreshed_token) if refreshed_token else connection["refresh_token_enc"],
+                expires_at,
+                now_iso(),
+                provider,
+            ),
+        )
+    return access_token
+
+
+async def google_api_request(
+    provider: str,
+    url: str,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    token = await google_access_token(provider)
+    for attempt in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=25) as client:
+                response = await client.request(
+                    method,
+                    url,
+                    headers={"Authorization": f"Bearer {token}"},
+                    json=payload,
+                )
+        except httpx.RequestError as error:
+            logger.warning("Google %s API request failed: %s", provider, type(error).__name__)
+            raise HTTPException(status_code=502, detail="Google API is temporarily unavailable.") from error
+        if response.status_code == 401 and attempt == 0:
+            token = await google_access_token(provider, force_refresh=True)
+            continue
+        if response.status_code >= 400:
+            logger.warning("Google %s API returned HTTP %s", provider, response.status_code)
+            if response.status_code == 403:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Google denied access. Confirm the account can access this property and the API is enabled.",
+                )
+            if response.status_code == 429:
+                raise HTTPException(status_code=429, detail="Google rate-limited this report. Please try again later.")
+            if response.status_code == 401:
+                raise HTTPException(status_code=401, detail="Google access expired. Reconnect this account.")
+            raise HTTPException(
+                status_code=502,
+                detail="Google rejected this request. Check the selected property and date range.",
+            )
+        try:
+            result = response.json()
+        except ValueError as error:
+            logger.warning("Google %s API returned invalid JSON", provider)
+            raise HTTPException(status_code=502, detail="Google returned an unreadable response.") from error
+        if not isinstance(result, dict):
+            raise HTTPException(status_code=502, detail="Google returned an unexpected response.")
+        return result
+    raise HTTPException(status_code=401, detail="Google access expired. Reconnect this account.")
+
+
+@app.post("/api/admin/session/login")
+async def dashboard_login(
+    body: DashboardLoginBody,
+    request: Request,
+    response: Response,
+) -> dict[str, Any]:
+    require_admin_dashboard_config()
+    require_same_origin(request)
+    client_ip = request.client.host if request.client else "unknown"
+    email_matches = hmac.compare_digest(body.email, ADMIN_EMAIL.casefold())
+    password_matches = hmac.compare_digest(body.password, ADMIN_DASHBOARD_PASSWORD)
+    if not (email_matches & password_matches):
+        enforce_rate_limit(
+            f"dashboard-login:{client_ip}",
+            ADMIN_LOGIN_MAX_ATTEMPTS,
+            ADMIN_LOGIN_WINDOW_SECONDS,
+        )
+        raise HTTPException(status_code=401, detail="The email or password is incorrect.")
+
+    token = secrets.token_urlsafe(48)
+    token_hash = admin_session_digest(token)
+    now = time.time()
+    expires_at = now + ADMIN_SESSION_SECONDS
+    with get_db() as db:
+        db.execute("DELETE FROM admin_sessions WHERE expires_at<=?", (now,))
+        db.execute(
+            "INSERT INTO admin_sessions(token_hash,created_at,expires_at) VALUES(?,?,?)",
+            (token_hash, now, expires_at),
+        )
+    response.set_cookie(
+        key=ADMIN_SESSION_COOKIE,
+        value=token,
+        max_age=ADMIN_SESSION_SECONDS,
+        httponly=True,
+        secure=os.getenv("VERCEL") == "1" or request.url.scheme == "https",
+        samesite="lax",
+        path="/",
+    )
+    return {"authenticated": True, "email": ADMIN_EMAIL, "expires_in": ADMIN_SESSION_SECONDS}
+
+
+@app.get("/api/admin/session")
+async def dashboard_session(
+    email: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    return {"authenticated": True, "email": email, "expires_in": ADMIN_SESSION_SECONDS}
+
+
+@app.post("/api/admin/session/logout")
+async def dashboard_logout(request: Request, response: Response) -> dict[str, bool]:
+    require_same_origin(request)
+    token = request.cookies.get(ADMIN_SESSION_COOKIE, "")
+    if token and admin_dashboard_auth_is_configured():
+        with get_db() as db:
+            db.execute(
+                "DELETE FROM admin_sessions WHERE token_hash=?",
+                (admin_session_digest(token),),
+            )
+    response.delete_cookie(
+        key=ADMIN_SESSION_COOKIE,
+        path="/",
+        httponly=True,
+        secure=os.getenv("VERCEL") == "1" or request.url.scheme == "https",
+        samesite="lax",
+    )
+    return {"logged_out": True}
+
+
+@app.get("/api/admin/google/status")
+async def google_connection_status(
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    with get_db() as db:
+        rows = db.execute(
+            """SELECT provider,account_email,property_id,property_label,last_successful_update
+               FROM google_connections"""
+        ).fetchall()
+    connections = {
+        row["provider"]: {
+            "connected": True,
+            "account_email": row["account_email"],
+            "property_id": row["property_id"],
+            "property_label": row["property_label"],
+            "last_successful_update": row["last_successful_update"] or None,
+        }
+        for row in rows
+    }
+    result: dict[str, Any] = {
+        provider: connections.get(
+            provider,
+            {
+                "connected": False,
+                "account_email": None,
+                "property_id": "",
+                "property_label": "",
+                "last_successful_update": None,
+            },
+        )
+        for provider in GOOGLE_CONNECTIONS
+    }
+    result["oauth_configured"] = bool(
+        GOOGLE_OAUTH_CLIENT_ID
+        and GOOGLE_OAUTH_CLIENT_SECRET
+        and GOOGLE_OAUTH_REDIRECT_URL
+    )
+    return result
+
+
+@app.get("/api/admin/google/{provider}/connect")
+async def start_google_oauth(
+    provider: str,
+    request: Request,
+    _: Annotated[str, Depends(require_admin_session)],
+) -> RedirectResponse:
+    config = google_provider_config(provider)
+    require_google_oauth_config()
+    session_token = request.cookies.get(ADMIN_SESSION_COOKIE, "")
+    if not session_token:
+        raise HTTPException(status_code=401, detail="Admin session required.")
+    state = secrets.token_urlsafe(32)
+    now = time.time()
+    with get_db() as db:
+        db.execute("DELETE FROM google_oauth_states WHERE expires_at<=?", (now,))
+        db.execute(
+            """INSERT INTO google_oauth_states(state_hash,provider,session_hash,expires_at)
+               VALUES(?,?,?,?)""",
+            (
+                admin_session_digest(state),
+                provider,
+                admin_session_digest(session_token),
+                now + 10 * 60,
+            ),
+        )
+    parameters = {
+        "client_id": GOOGLE_OAUTH_CLIENT_ID,
+        "redirect_uri": GOOGLE_OAUTH_REDIRECT_URL,
+        "response_type": "code",
+        "scope": config["scope"],
+        "access_type": "offline",
+        "include_granted_scopes": "true",
+        "prompt": "consent select_account",
+        "state": state,
+    }
+    return RedirectResponse(
+        f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(parameters)}",
+        status_code=302,
+    )
+
+
+@app.get("/api/admin/google/callback")
+async def google_oauth_callback(
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+) -> RedirectResponse:
+    if not state or not admin_dashboard_auth_is_configured():
+        return RedirectResponse("/admin/login?google=invalid-state", status_code=303)
+    session_token = request.cookies.get(ADMIN_SESSION_COOKIE, "")
+    if not session_token:
+        return RedirectResponse("/admin/login?google=session-expired", status_code=303)
+    state_hash = admin_session_digest(state)
+    session_hash = admin_session_digest(session_token)
+    with get_db() as db:
+        state_row = db.execute(
+            "SELECT provider,session_hash,expires_at FROM google_oauth_states WHERE state_hash=?",
+            (state_hash,),
+        ).fetchone()
+        db.execute("DELETE FROM google_oauth_states WHERE state_hash=?", (state_hash,))
+        session_row = db.execute(
+            "SELECT expires_at FROM admin_sessions WHERE token_hash=?",
+            (session_hash,),
+        ).fetchone()
+    if (
+        not state_row
+        or state_row["expires_at"] <= time.time()
+        or not session_row
+        or session_row["expires_at"] <= time.time()
+        or not hmac.compare_digest(state_row["session_hash"], session_hash)
+    ):
+        return RedirectResponse("/admin/login?google=invalid-state", status_code=303)
+    provider = state_row["provider"]
+    google_provider_config(provider)
+    if error:
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-denied",
+            status_code=303,
+        )
+    if not code:
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-error",
+            status_code=303,
+        )
+    require_google_oauth_config()
+
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            token_response = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "client_id": GOOGLE_OAUTH_CLIENT_ID,
+                    "client_secret": GOOGLE_OAUTH_CLIENT_SECRET,
+                    "code": code,
+                    "grant_type": "authorization_code",
+                    "redirect_uri": GOOGLE_OAUTH_REDIRECT_URL,
+                },
+            )
+    except httpx.RequestError as request_error:
+        logger.warning("Google OAuth code exchange failed: %s", type(request_error).__name__)
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-unavailable",
+            status_code=303,
+        )
+    if not token_response.is_success:
+        logger.warning("Google OAuth code exchange returned HTTP %s", token_response.status_code)
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-exchange-error",
+            status_code=303,
+        )
+    token_payload = token_response.json()
+    access_token = token_payload.get("access_token")
+    if not isinstance(access_token, str) or not access_token:
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-invalid-token",
+            status_code=303,
+        )
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            identity_response = await client.get(
+                "https://openidconnect.googleapis.com/v1/userinfo",
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+    except httpx.RequestError as request_error:
+        logger.warning("Google account identity request failed: %s", type(request_error).__name__)
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-identity-error",
+            status_code=303,
+        )
+    if not identity_response.is_success:
+        logger.warning("Google account identity returned HTTP %s", identity_response.status_code)
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-identity-error",
+            status_code=303,
+        )
+    account_email = identity_response.json().get("email")
+    if not isinstance(account_email, str) or not account_email:
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-identity-error",
+            status_code=303,
+        )
+
+    with get_db() as db:
+        previous = db.execute(
+            """SELECT account_email,refresh_token_enc,property_id,property_label,last_successful_update
+               FROM google_connections WHERE provider=?""",
+            (provider,),
+        ).fetchone()
+    refresh_token = token_payload.get("refresh_token")
+    same_account = bool(previous and previous["account_email"].casefold() == account_email.casefold())
+    if not refresh_token and same_account:
+        refresh_token_enc = previous["refresh_token_enc"]
+    elif isinstance(refresh_token, str) and refresh_token:
+        refresh_token_enc = encrypt_google_token(refresh_token)
+    else:
+        return RedirectResponse(
+            f"/admin/dashboard?google={quote(provider)}-refresh-required",
+            status_code=303,
+        )
+    now = time.time()
+    with get_db() as db:
+        db.execute(
+            """INSERT INTO google_connections
+               (provider,account_email,access_token_enc,refresh_token_enc,access_expires_at,
+                property_id,property_label,last_successful_update,updated_at)
+               VALUES(?,?,?,?,?,?,?,?,?)
+               ON CONFLICT(provider) DO UPDATE SET
+                 account_email=excluded.account_email,
+                 access_token_enc=excluded.access_token_enc,
+                 refresh_token_enc=excluded.refresh_token_enc,
+                 access_expires_at=excluded.access_expires_at,
+                 property_id=excluded.property_id,
+                 property_label=excluded.property_label,
+                 updated_at=excluded.updated_at""",
+            (
+                provider,
+                account_email,
+                encrypt_google_token(access_token),
+                refresh_token_enc,
+                now + max(int(token_payload.get("expires_in", 3600)), 60),
+                previous["property_id"] if same_account else "",
+                previous["property_label"] if same_account else "",
+                previous["last_successful_update"] if same_account else "",
+                now_iso(),
+            ),
+        )
+    return RedirectResponse(
+        f"/admin/dashboard?google={quote(provider)}-connected",
+        status_code=303,
+    )
+
+
+def admin_google_connection(provider: str) -> sqlite3.Row:
+    google_provider_config(provider)
+    with get_db() as db:
+        row = db.execute(
+            "SELECT property_id,property_label FROM google_connections WHERE provider=?",
+            (provider,),
+        ).fetchone()
+    if not row:
+        raise HTTPException(status_code=409, detail="Connect this Google service first.")
+    return row
+
+
+def validate_report_dates(start_date: date, end_date: date) -> None:
+    if end_date < start_date:
+        raise HTTPException(status_code=422, detail="End date must be on or after the start date.")
+    if end_date > date.today():
+        raise HTTPException(status_code=422, detail="End date cannot be in the future.")
+    if (end_date - start_date).days > 400:
+        raise HTTPException(status_code=422, detail="Choose a date range of 400 days or less.")
+
+
+def mark_google_update(provider: str) -> str:
+    updated_at = now_iso()
+    with get_db() as db:
+        db.execute(
+            "UPDATE google_connections SET last_successful_update=?,updated_at=? WHERE provider=?",
+            (updated_at, updated_at, provider),
+        )
+    return updated_at
+
+
+@app.get("/api/admin/google/search-console/properties")
+async def search_console_properties(
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    google_provider_config("search-console")
+    response = await google_api_request(
+        "search-console",
+        "https://www.googleapis.com/webmasters/v3/sites",
+    )
+    properties = [
+        {
+            "property_id": entry["siteUrl"],
+            "label": entry["siteUrl"],
+            "permission_level": entry.get("permissionLevel", ""),
+        }
+        for entry in response.get("siteEntry", [])
+        if isinstance(entry.get("siteUrl"), str)
+    ]
+    return {"properties": properties}
+
+
+@app.get("/api/admin/google/analytics/properties")
+async def analytics_properties(
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    google_provider_config("analytics")
+    properties = []
+    next_page_token = None
+    while True:
+        url = "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200"
+        if next_page_token:
+            url += f"&pageToken={quote(next_page_token, safe='')}"
+        response = await google_api_request("analytics", url)
+        for account in response.get("accountSummaries", []):
+            for item in account.get("propertySummaries", []):
+                property_name = item.get("property", "")
+                property_id = property_name.rsplit("/", 1)[-1]
+                if property_id:
+                    properties.append(
+                        {
+                            "property_id": property_id,
+                            "label": item.get("displayName") or property_id,
+                            "account": account.get("displayName", ""),
+                        }
+                    )
+        next_page_token = response.get("nextPageToken")
+        if not next_page_token:
+            break
+    return {"properties": properties}
+
+
+@app.post("/api/admin/google/{provider}/property")
+async def select_google_property(
+    provider: str,
+    body: GooglePropertyBody,
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, str]:
+    config = google_provider_config(provider)
+    if provider == "search-console":
+        properties = await search_console_properties(_)
+    elif provider == "analytics":
+        properties = await analytics_properties(_)
+    else:
+        raise HTTPException(status_code=404, detail="Unknown Google service.")
+    selected = next(
+        (item for item in properties["properties"] if item["property_id"] == body.property_id),
+        None,
+    )
+    if not selected:
+        raise HTTPException(status_code=422, detail="Choose a property accessible to the connected Google account.")
+    label = selected["label"]
+    with get_db() as db:
+        db.execute(
+            "UPDATE google_connections SET property_id=?,property_label=?,updated_at=? WHERE provider=?",
+            (body.property_id, label, now_iso(), provider),
+        )
+    return {"property_id": body.property_id, "property_label": label, "service": config["api_base"]}
+
+
+@app.get("/api/admin/google/search-console/sitemaps")
+async def search_console_sitemaps(
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    connection = admin_google_connection("search-console")
+    if not connection["property_id"]:
+        raise HTTPException(status_code=409, detail="Select a Search Console property first.")
+    url = (
+        "https://www.googleapis.com/webmasters/v3/sites/"
+        f"{quote(connection['property_id'], safe='')}/sitemaps"
+    )
+    response = await google_api_request("search-console", url)
+    return {
+        "property": connection["property_id"],
+        "sitemaps": [
+            {
+                "path": item.get("path", ""),
+                "last_submitted": item.get("lastSubmitted"),
+                "last_downloaded": item.get("lastDownloaded"),
+                "errors": item.get("errors", 0),
+                "warnings": item.get("warnings", 0),
+                "is_pending": item.get("isPending", False),
+            }
+            for item in response.get("sitemap", [])
+        ],
+    }
+
+
+@app.post("/api/admin/google/search-console/inspect")
+async def inspect_search_console_url(
+    body: GoogleInspectionBody,
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    connection = admin_google_connection("search-console")
+    property_id = connection["property_id"]
+    if not property_id:
+        raise HTTPException(status_code=409, detail="Select a Search Console property first.")
+    parsed_url = urlsplit(body.url)
+    if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname or parsed_url.username:
+        raise HTTPException(status_code=422, detail="Enter an absolute HTTP or HTTPS page URL.")
+    if property_id.startswith("sc-domain:"):
+        property_host = property_id.removeprefix("sc-domain:").lower()
+        if parsed_url.hostname.lower() != property_host and not parsed_url.hostname.lower().endswith(f".{property_host}"):
+            raise HTTPException(status_code=422, detail="The page URL must belong to the selected Search Console property.")
+    elif not body.url.startswith(property_id):
+        raise HTTPException(status_code=422, detail="The page URL must belong to the selected Search Console property.")
+    response = await google_api_request(
+        "search-console",
+        "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+        method="POST",
+        payload={
+            "inspectionUrl": body.url,
+            "siteUrl": property_id,
+            "languageCode": "en-US",
+        },
+    )
+    result = response.get("inspectionResult", {}).get("indexStatusResult", {})
+    return {
+        "inspection_url": body.url,
+        "verdict": result.get("verdict", "UNKNOWN"),
+        "coverage_state": result.get("coverageState", ""),
+        "robots_txt_state": result.get("robotsTxtState", ""),
+        "indexing_state": result.get("indexingState", ""),
+        "last_crawl_time": result.get("lastCrawlTime"),
+        "source": "Google Search Console URL Inspection API",
+    }
+
+
+@app.get("/api/admin/google/search-console/report")
+async def search_console_report(
+    _: Annotated[str, Depends(require_admin_session)],
+    start_date: date,
+    end_date: date,
+) -> dict[str, Any]:
+    validate_report_dates(start_date, end_date)
+    connection = admin_google_connection("search-console")
+    property_id = connection["property_id"]
+    if not property_id:
+        raise HTTPException(status_code=409, detail="Select a Search Console property first.")
+    base_url = (
+        "https://www.googleapis.com/webmasters/v3/sites/"
+        f"{quote(property_id, safe='')}/searchAnalytics/query"
+    )
+
+    async def query(dimensions: list[str] | None = None, limit: int = 1000) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "startDate": start_date.isoformat(),
+            "endDate": end_date.isoformat(),
+            "rowLimit": limit,
+        }
+        if dimensions:
+            payload["dimensions"] = dimensions
+        if dimensions and dimensions != ["date"]:
+            payload["orderBy"] = [{"fieldName": "clicks", "sortOrder": "DESCENDING"}]
+        return await google_api_request(
+            "search-console",
+            base_url,
+            method="POST",
+            payload=payload,
+        )
+
+    total_data, daily_data, query_data, page_data, country_data, device_data = await asyncio.gather(
+        query(),
+        query(["date"]),
+        query(["query"], 10),
+        query(["page"], 10),
+        query(["country"], 10),
+        query(["device"], 10),
+    )
+    totals = (total_data.get("rows") or [{}])[0]
+    clicks = int(totals.get("clicks", 0))
+    impressions = int(totals.get("impressions", 0))
+    metrics = {
+        "clicks": clicks,
+        "impressions": impressions,
+        "ctr": clicks / impressions if impressions else None,
+        "average_position": float(totals["position"]) if totals.get("position") is not None else None,
+    }
+
+    def search_rows(data: dict[str, Any], dimension_name: str) -> list[dict[str, Any]]:
+        return [
+            {
+                dimension_name: row.get("keys", [""])[0],
+                "clicks": int(row.get("clicks", 0)),
+                "impressions": int(row.get("impressions", 0)),
+                "ctr": float(row["ctr"]) if row.get("ctr") is not None else None,
+                "position": float(row["position"]) if row.get("position") is not None else None,
+            }
+            for row in data.get("rows", [])
+        ]
+
+    updated_at = mark_google_update("search-console")
+    return {
+        "connected": True,
+        "property": property_id,
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+        "metrics": metrics,
+        "has_data": bool(total_data.get("rows") or daily_data.get("rows")),
+        "performance": search_rows(daily_data, "date"),
+        "top_queries": search_rows(query_data, "query"),
+        "top_pages": search_rows(page_data, "page"),
+        "countries": search_rows(country_data, "country"),
+        "devices": search_rows(device_data, "device"),
+        "last_successful_update": updated_at,
+    }
+
+
+def analytics_rows(
+    report: dict[str, Any],
+    dimension_names: list[str],
+    metric_names: list[str],
+) -> list[dict[str, Any]]:
+    rows = []
+    for row in report.get("rows", []):
+        result: dict[str, Any] = {}
+        for index, name in enumerate(dimension_names):
+            values = row.get("dimensionValues", [])
+            result[name] = values[index].get("value", "") if index < len(values) else ""
+        for index, name in enumerate(metric_names):
+            values = row.get("metricValues", [])
+            raw_value = values[index].get("value", "0") if index < len(values) else "0"
+            try:
+                number = float(raw_value)
+            except (TypeError, ValueError):
+                number = 0.0
+            result[name] = int(number) if number.is_integer() else number
+        rows.append(result)
+    return rows
+
+
+@app.get("/api/admin/google/analytics/report")
+async def analytics_report(
+    _: Annotated[str, Depends(require_admin_session)],
+    start_date: date,
+    end_date: date,
+) -> dict[str, Any]:
+    validate_report_dates(start_date, end_date)
+    connection = admin_google_connection("analytics")
+    property_id = connection["property_id"]
+    if not property_id:
+        raise HTTPException(status_code=409, detail="Select a GA4 property first.")
+    if not property_id.isdigit():
+        raise HTTPException(status_code=422, detail="The selected GA4 property ID is invalid.")
+    base_url = f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport"
+    date_range = [{"startDate": start_date.isoformat(), "endDate": end_date.isoformat()}]
+
+    async def report(
+        dimensions: list[str],
+        metrics: list[str],
+        dimension_filter: dict[str, Any] | None = None,
+        limit: int = 10,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "dateRanges": date_range,
+            "dimensions": [{"name": name} for name in dimensions],
+            "metrics": [{"name": name} for name in metrics],
+            "limit": str(limit),
+        }
+        if dimension_filter:
+            payload["dimensionFilter"] = dimension_filter
+        return await google_api_request("analytics", base_url, method="POST", payload=payload)
+
+    summary_task = report(
+        [],
+        [
+            "activeUsers",
+            "totalUsers",
+            "sessions",
+            "screenPageViews",
+            "engagedSessions",
+            "engagementRate",
+            "averageEngagementTime",
+        ],
+        limit=1,
+    )
+    organic_filter = {
+        "filter": {
+            "fieldName": "sessionDefaultChannelGroup",
+            "stringFilter": {"matchType": "EXACT", "value": "Organic Search"},
+        }
+    }
+    summary_data, daily_data, organic_data, sources_data, landing_data, country_data, device_data = await asyncio.gather(
+        summary_task,
+        report(["date"], ["sessions", "screenPageViews"], limit=400),
+        report([], ["sessions"], organic_filter, limit=1),
+        report(["sessionSourceMedium"], ["sessions"], limit=10),
+        report(["landingPagePlusQueryString"], ["sessions", "activeUsers"], limit=10),
+        report(["country"], ["sessions", "activeUsers"], limit=10),
+        report(["deviceCategory"], ["sessions", "activeUsers"], limit=10),
+    )
+    summary_rows = analytics_rows(
+        summary_data,
+        [],
+        [
+            "active_users",
+            "total_users",
+            "sessions",
+            "page_views",
+            "engaged_sessions",
+            "engagement_rate",
+            "average_engagement_time",
+        ],
+    )
+    organic_rows = analytics_rows(organic_data, [], ["sessions"])
+    metrics = summary_rows[0] if summary_rows else {
+        "active_users": 0,
+        "total_users": 0,
+        "sessions": 0,
+        "page_views": 0,
+        "engaged_sessions": 0,
+        "engagement_rate": 0,
+        "average_engagement_time": 0,
+    }
+    metrics["organic_sessions"] = organic_rows[0]["sessions"] if organic_rows else 0
+    updated_at = mark_google_update("analytics")
+    return {
+        "connected": True,
+        "property_id": property_id,
+        "property_label": connection["property_label"],
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+        "metrics": metrics,
+        "has_data": bool(summary_data.get("rows") or daily_data.get("rows")),
+        "trend": analytics_rows(daily_data, ["date"], ["sessions", "page_views"]),
+        "traffic_sources": analytics_rows(sources_data, ["sessionSourceMedium"], ["sessions"]),
+        "landing_pages": analytics_rows(
+            landing_data,
+            ["landingPagePlusQueryString"],
+            ["sessions", "activeUsers"],
+        ),
+        "countries": analytics_rows(country_data, ["country"], ["sessions", "activeUsers"]),
+        "devices": analytics_rows(device_data, ["deviceCategory"], ["sessions", "activeUsers"]),
+        "last_successful_update": updated_at,
+    }
+
+
+@app.post("/api/lead-events", status_code=201)
+async def record_successful_lead(body: LeadEventBody, request: Request) -> dict[str, bool]:
+    require_same_origin(request)
+    if body.form_type not in {
+        "Contact Message",
+        "Project Inquiry",
+        "Project Estimate Request",
+    }:
+        raise HTTPException(status_code=422, detail="Unsupported form type.")
+    client_ip = request.client.host if request.client else "unknown"
+    enforce_rate_limit(f"lead-event:{client_ip}", 30, 60 * 60)
+    with get_db() as db:
+        db.execute(
+            "INSERT OR IGNORE INTO lead_events(id,form_type,created_at) VALUES(?,?,?)",
+            (body.id, body.form_type, now_iso()),
+        )
+        db.execute(
+            "DELETE FROM lead_events WHERE created_at < ?",
+            (datetime.fromtimestamp(time.time() - 365 * 86400, timezone.utc).isoformat(),),
+        )
+    return {"recorded": True}
+
+
+@app.get("/api/admin/dashboard/summary")
+async def admin_dashboard_summary(
+    _: Annotated[str, Depends(require_admin_session)],
+) -> dict[str, Any]:
+    cutoff = datetime.fromtimestamp(time.time() - 30 * 86400, timezone.utc).isoformat()
+    with get_db() as db:
+        total_inquiries = db.execute("SELECT COUNT(*) FROM project_inquiries").fetchone()[0]
+        lead_events = db.execute(
+            """SELECT form_type,COUNT(*) AS count
+               FROM lead_events WHERE created_at>=? GROUP BY form_type""",
+            (cutoff,),
+        ).fetchall()
+        inquiry_events = db.execute(
+            """SELECT id,full_name,email,project_type,created_at
+               FROM project_inquiries ORDER BY created_at DESC LIMIT 10"""
+        ).fetchall()
+    return {
+        "project_inquiries_total": total_inquiries,
+        "successful_form_submissions_30_days": sum(row["count"] for row in lead_events),
+        "successful_submissions_by_form": [dict(row) for row in lead_events],
+        "recent_project_inquiries": [dict(row) for row in inquiry_events],
     }
 
 

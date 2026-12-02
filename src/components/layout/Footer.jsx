@@ -46,7 +46,12 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Qordic Technologies. All rights reserved.</p>
-          <p>Built around your business.</p>
+          <div className="flex items-center justify-between gap-4">
+            <p>Built around your business.</p>
+            <Link className="rounded px-1 text-[11px] text-muted/80 transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus" to="/admin/login">
+              Admin
+            </Link>
+          </div>
         </div>
       </Container>
     </footer>

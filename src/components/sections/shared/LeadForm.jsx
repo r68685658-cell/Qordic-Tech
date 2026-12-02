@@ -3,7 +3,10 @@ import { useRef, useState } from "react";
 import { Button } from "../../ui/Button.jsx";
 import { Input } from "../../ui/Input.jsx";
 import { sendInquiryEmail } from "../../../lib/emailjs.js";
-import { trackSuccessfulLead } from "../../../lib/analytics.js";
+import {
+  recordSuccessfulLead,
+  trackSuccessfulLead,
+} from "../../../lib/analytics.js";
 
 export function LeadForm({
   title,
@@ -69,6 +72,9 @@ export function LeadForm({
           values.subject && `${subjectLabel || "Subject"}: ${values.subject}`,
         ].filter(Boolean).join("\n"),
         honeyPot: values.website,
+      });
+      recordSuccessfulLead(formType).catch((error) => {
+        console.warn("Unable to record the successful inquiry.", error);
       });
       trackSuccessfulLead(formType);
       setSubmission({

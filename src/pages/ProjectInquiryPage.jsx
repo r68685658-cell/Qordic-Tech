@@ -16,6 +16,10 @@ import {
 import { Button } from "../components/ui/Button.jsx";
 import { Container } from "../components/ui/Container.jsx";
 import { sendInquiryEmail } from "../lib/emailjs.js";
+import {
+  recordSuccessfulLead,
+  trackSuccessfulLead,
+} from "../lib/analytics.js";
 
 const categories = [
   { label: "Software Development", icon: Code2 },
@@ -92,6 +96,10 @@ export default function ProjectInquiryPage() {
         projectDetails: `Selected categories: ${values.categories.join(", ") || "Not provided"}`,
         honeyPot: values.website,
       });
+      recordSuccessfulLead("Project Inquiry").catch((error) => {
+        console.warn("Unable to record the successful project inquiry.", error);
+      });
+      trackSuccessfulLead("Project Inquiry");
       setSubmission({
         status: "success",
         message: "Your project inquiry was sent successfully. The QORDIC Technologies team can now follow up with you.",

@@ -14,6 +14,10 @@ import { Button } from "../components/ui/Button.jsx";
 import { Container } from "../components/ui/Container.jsx";
 import { Section } from "../components/ui/Section.jsx";
 import { sendInquiryEmail } from "../lib/emailjs.js";
+import {
+  recordSuccessfulLead,
+  trackSuccessfulLead,
+} from "../lib/analytics.js";
 import { estimatePageHero, estimateProjectTypes } from "../data/estimate.js";
 
 const scaleOptions = [
@@ -136,6 +140,10 @@ export default function EstimatePage() {
         ].join("\n"),
         honeyPot: contact.website,
       });
+      recordSuccessfulLead("Project Estimate Request").catch((error) => {
+        console.warn("Unable to record the successful project estimate.", error);
+      });
+      trackSuccessfulLead("Project Estimate Request");
       setSubmission({
         status: "success",
         message: "Your project estimate request was sent successfully. The QORDIC Technologies team can now review your brief and follow up.",

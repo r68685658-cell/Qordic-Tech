@@ -53,6 +53,14 @@ private key or Gmail password in frontend variables.
   `QORDIC_AI_EMBEDDING_MODEL` — optional provider settings.
 - `QORDIC_ALLOWED_ORIGINS` — only needed for cross-origin browser requests;
   same-origin `/api` requests through Vercel do not require CORS.
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD` — the single admin dashboard login. Keep
+  separate from the existing `/admin/ai` credentials.
+- `ADMIN_SESSION_SECRET` — unique random server secret of at least 32 bytes,
+  used to secure admin sessions and encrypt Google tokens.
+- `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
+  `GOOGLE_OAUTH_REDIRECT_URL` — server-only Google OAuth settings. The
+  production redirect URL must be exactly
+  `https://qordictech.com/api/admin/google/callback`.
 
 Keep all backend credentials in backend/server environment settings. Never
 commit `.env.local`, `backend/.env`, API keys, passwords, or JWT secrets.
@@ -64,6 +72,26 @@ to `/tmp` so SQLite can initialize on the function's writable filesystem.
 Vercel's function filesystem is ephemeral and not shared across instances or
 deployments, so migrate to a managed persistent database before relying on
 production knowledge, conversations, or inquiries.
+
+The new admin dashboard also stores session state, encrypted Google
+refresh/access tokens, and aggregate successful-form events in this SQLite
+database. Those features are not production-reliable on Vercel's ephemeral
+`/tmp` storage. Configure a managed shared database and shared rate-limit
+storage before enabling dashboard logins or connecting Google accounts.
+
+## Admin dashboard Google setup
+
+In Google Cloud Console, configure the OAuth consent screen and create a Web
+application OAuth client. Add
+`https://qordictech.com/api/admin/google/callback` as an authorized redirect
+URI, and enable the Search Console API, Google Analytics Data API, and Google
+Analytics Admin API. Configure the six admin/OAuth variables above in the
+backend service settings only. After persistent storage is ready, sign in at
+`/admin/login`, connect each Google product separately, and select the intended
+Search Console property and GA4 property. Search Console clicks and GA4
+sessions are deliberately displayed as different measures. Google property
+access and API authorization must be verified with the owner's account; a
+local build alone does not verify those integrations.
 
 ## Deploy and verify
 

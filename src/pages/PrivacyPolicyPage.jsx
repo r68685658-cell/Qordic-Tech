@@ -64,6 +64,9 @@ export default function PrivacyPolicyPage() {
             Inquiry details are shared with the configured EmailJS service and the
             QORDIC Technologies inbox to enable a response. New public website form
             submissions are not saved to the website's project-inquiry database.
+            After a form is successfully sent, the website may retain only its
+            submission type and timestamp for aggregate administrator reporting; this
+            event does not include your contact details or message.
             Records already collected by prior versions of the inquiry service may
             remain available to authorized administrators until deleted. Contact us
             through the contact page to ask about an enquiry or request its deletion.

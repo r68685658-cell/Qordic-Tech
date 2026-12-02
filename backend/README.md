@@ -51,6 +51,42 @@ Use a managed persistent database before relying on production knowledge, conver
 
 The admin password is configured as an environment secret; there is no hardcoded default account. The admin token is held in browser session storage for up to eight hours. Review your jurisdiction's privacy and retention requirements before deployment.
 
+## Performance dashboard
+
+The private dashboard is available at `/admin` (redirects to `/admin/login`)
+and `/admin/dashboard`. Configure these server-only backend variables:
+
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the single dashboard administrator
+  account. These are separate from the existing AI console credentials above.
+- `ADMIN_SESSION_SECRET`: a unique random secret of at least 32 bytes. It
+  signs dashboard session identifiers and encrypts stored Google refresh tokens.
+- `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
+  `GOOGLE_OAUTH_REDIRECT_URL`: OAuth web-client settings. Use
+  `https://qordictech.com/api/admin/google/callback` for production and the
+  matching local callback URL during development.
+
+In Google Cloud, configure the OAuth consent screen and create a Web
+application OAuth client. Add the exact callback URL to its authorized redirect
+URIs, enable the Search Console API, Analytics Data API, and Google Analytics
+Admin API, and authorize only the account that should manage these reports.
+The dashboard requests the read-only Search Console or Analytics scope when
+each separate connection is started. OAuth account email is used to label the
+connected account. Add all secrets only to backend environment variables; never
+use `VITE_` variables for credentials or tokens.
+
+Dashboard sessions use an HttpOnly, SameSite=Lax cookie, marked Secure on
+HTTPS/Vercel. Login attempts are rate-limited. Backend dashboard and Google
+report endpoints independently check that session. Successful public form
+submissions record only the form type and timestamp for aggregate reporting;
+form contact details and messages are not copied into that event table.
+
+Important: on Vercel, the current SQLite database is ephemeral under `/tmp`
+and not shared between function instances. Admin sessions, Google tokens, and
+inquiry aggregates therefore are not reliable in production until this storage
+is moved to a managed, persistent database and shared rate-limit storage. Do
+not rely on production dashboard sessions or Google connections before that
+migration.
+
 ## Tests
 
 ```powershell

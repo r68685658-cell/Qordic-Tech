@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { PageMeta } from "./components/layout/PageMeta.jsx";
 import { SiteLayout } from "./components/layout/SiteLayout.jsx";
 import { pages } from "./data/pages.js";
@@ -19,6 +19,8 @@ const ProjectInquiryPage = lazy(() => import("./pages/ProjectInquiryPage.jsx"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage.jsx"));
 const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
 const AdminAIPage = lazy(() => import("./pages/AdminAIPage.jsx"));
+const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage.jsx"));
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage.jsx"));
 const routeComponents = {
   "/": HomePage,
   "/services": ServicesPage,
@@ -47,6 +49,37 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<div className="min-h-[55vh]" aria-label="Loading page" />}>
       <Routes>
+        <Route path="/admin" element={<Navigate replace to="/admin/login" />} />
+        <Route
+          path="/admin/login"
+          element={
+            <PageTransition>
+              <PageMeta
+                page={{
+                  title: "Admin Sign In | Qordic Technologies",
+                  description: "Private Qordic Technologies administrator sign-in.",
+                  noindex: true,
+                }}
+              />
+              <AdminLoginPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <PageTransition>
+              <PageMeta
+                page={{
+                  title: "Admin Dashboard | Qordic Technologies",
+                  description: "Private Qordic Technologies performance dashboard.",
+                  noindex: true,
+                }}
+              />
+              <AdminDashboardPage />
+            </PageTransition>
+          }
+        />
         <Route
           path="/admin/ai"
           element={
