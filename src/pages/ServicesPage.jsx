@@ -1,6 +1,7 @@
 import { CTASection } from "../components/sections/shared/CTASection.jsx";
 import { FeatureGrid } from "../components/sections/shared/FeatureGrid.jsx";
 import { PageHero } from "../components/sections/shared/PageHero.jsx";
+import { ServiceCarousel } from "../components/sections/services/ServiceCarousel.jsx";
 import { ServiceDetailsSection } from "../components/sections/services/ServiceDetailsSection.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Container } from "../components/ui/Container.jsx";
@@ -24,33 +25,17 @@ export default function ServicesPage() {
           <SectionHeading
             {...servicesSectionContent.listHeading}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {serviceAreas.map((service) => (
-              <article
-                className="scroll-mt-28"
-                id={service.id}
-                key={service.id}
-              >
-                <FeatureGrid
-                  items={[
-                    {
-                      icon: service.icon,
-                      title: service.title,
-                      description: service.description,
-                      link: {
-                        label: servicesSectionContent.detailsLinkLabel,
-                        to: servicePageByAreaId[service.id]
-                          ? `/services/${servicePageByAreaId[service.id]}`
-                          : `#${service.href}`,
-                      },
-                    },
-                  ]}
-                  columns={1}
-                  linked
-                />
-              </article>
-            ))}
-          </div>
+        </Container>
+        <ServiceCarousel
+          linkFor={(service) =>
+            servicePageByAreaId[service.id]
+              ? `/services/${servicePageByAreaId[service.id]}`
+              : `#${service.href}`
+          }
+          linkLabel={servicesSectionContent.detailsLinkLabel}
+          services={serviceAreas}
+        />
+        <Container>
           <div className="mt-8 flex justify-center">
             <Button to="/start-project">{servicesSectionContent.listAction}</Button>
           </div>
