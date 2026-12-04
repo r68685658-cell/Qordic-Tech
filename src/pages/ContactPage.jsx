@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { ContactFormSection } from "../components/sections/contact/ContactFormSection.jsx";
 import { PageHero } from "../components/sections/shared/PageHero.jsx";
+import { ConnectSection } from "../components/sections/shared/ConnectSection.jsx";
 import { contactForm, contactPageHero } from "../data/contact.js";
 
 export default function ContactPage() {
@@ -26,6 +27,7 @@ export default function ContactPage() {
         formKey={search}
         initialValues={initialValues}
       />
+      <ConnectSection className="bg-surface/55" />
     </main>
   );
 }

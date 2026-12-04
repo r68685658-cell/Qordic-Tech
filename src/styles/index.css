@@ -4318,3 +4318,129 @@ body::before {
 .blog-toc a {
   @apply text-ink transition-colors hover:text-violet-strong;
 }
+
+/* ===== AI chat: full-height sheet on phones =====
+   The floating panel reserved ~256px for the quote bar + launcher, which left
+   almost no room for messages on short screens. On phones the chat now takes
+   the whole viewport above everything else, and the floating buttons hide. */
+@media (max-width: 760px) {
+  .qordic-ai-panel {
+    top: calc(env(safe-area-inset-top) + 10px);
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(env(safe-area-inset-bottom) + 10px);
+    left: max(10px, env(safe-area-inset-left));
+    z-index: 80;
+    width: auto;
+    height: auto;
+    max-height: none;
+    border-radius: 1.25rem;
+  }
+  .qordic-ai-header { min-height: 64px; padding-block: 0.6rem; }
+  .qordic-ai-heading > span:nth-child(2) { display: none; }
+  .qordic-ai-messages { min-height: 160px; }
+  .qordic-ai-contact-actions { padding-top: 0.35rem; padding-bottom: 0.25rem; }
+  .qordic-ai-composer textarea { font-size: 16px; } /* stops iOS zooming into the input */
+  .qordic-ai-widget.is-open { z-index: 80; }
+  body:has(.qordic-ai-widget.is-open) .whatsapp-widget,
+  body:has(.qordic-ai-widget.is-open) .mobile-quote-bar {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 520px) {
+  .qordic-ai-messages { min-height: 96px; }
+  .qordic-ai-disclaimer { display: none; }
+}
+
+/* ===== Social links ===== */
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.social-link {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  transition: transform 180ms ease, border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+.social-links-small .social-link { width: 2.4rem; height: 2.4rem; border-radius: 0.75rem; }
+.social-link:hover,
+.social-link:focus-visible {
+  transform: translateY(-2px);
+  color: #fff;
+}
+.social-link-instagram:hover,
+.social-link-instagram:focus-visible {
+  border-color: transparent;
+  background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888);
+}
+.social-link-linkedin:hover,
+.social-link-linkedin:focus-visible { border-color: transparent; background: #0a66c2; }
+.social-link-whatsapp:hover,
+.social-link-whatsapp:focus-visible { border-color: transparent; background: #1fae5b; }
+.social-link:focus-visible { outline: 2px solid var(--color-focus, #5aa9ff); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .social-link { transition: none; }
+  .social-link:hover { transform: none; }
+}
+
+/* ===== Direct contact cards ===== */
+.connect-card {
+  display: flex;
+  height: 100%;
+  min-height: 11rem;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  padding: 1.35rem;
+  color: var(--color-ink);
+  box-shadow: 0 14px 40px rgb(10 25 45 / 8%);
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.connect-card:hover,
+.connect-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgb(92 173 255 / 55%);
+  box-shadow: 0 22px 50px rgb(10 25 45 / 16%);
+}
+.connect-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.connect-card-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.65rem;
+  place-items: center;
+  border-radius: 0.95rem;
+  color: #fff;
+  background: linear-gradient(135deg, #1f7ae0, #4f5bd5);
+}
+.connect-card-whatsapp .connect-card-icon { background: linear-gradient(145deg, #30d777, #0b9f61); }
+.connect-card-instagram .connect-card-icon { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.connect-card-linkedin .connect-card-icon { background: #0a66c2; }
+.connect-card-name { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
+.connect-card-value { font-size: 1.05rem; font-weight: 800; overflow-wrap: anywhere; }
+.connect-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  @apply text-violet-strong;
+}
+@media (prefers-reduced-motion: reduce) {
+  .connect-card { transition: none; }
+  .connect-card:hover { transform: none; }
+}

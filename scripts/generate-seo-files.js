@@ -71,6 +71,7 @@ const llms = `# ${businessInfo.name} (${businessInfo.alternateName})
 - Phone / WhatsApp: ${businessInfo.telephoneDisplay}
 - Contact: ${siteUrl}/contact
 - Start a project: ${siteUrl}/start-project
+${businessInfo.socialLinks.map((link) => `- ${link.name}: ${link.url}`).join("\n")}
 
 ${businessInfo.name} is also known as "${businessInfo.alternateName}" and "Qordic". Pricing is quoted per project after a scoping conversation.
 

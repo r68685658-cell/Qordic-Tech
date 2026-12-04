@@ -1,20 +1,19 @@
 export const homePageHero = {
-  eyebrow: "Innovative Technology · Digital Growth",
+  eyebrow: "Software house · Pakistan · Working worldwide",
   title: "QORDIC",
   accent: "Technologies",
   taglines: [
-    { text: "Your Vision, Our Technology", before: "Your Vision,", accent: "Our Technology" },
-    { text: "Your Vision, In Motion", before: "Your Vision,", accent: "In Motion" },
-    { text: "Innovation That Moves You Forward", before: "Innovation That", accent: "Moves You Forward" },
-    { text: "Building Tomorrow, Today", before: "Building", accent: "Tomorrow, Today" },
-    { text: "Transforming Ideas Into Reality", before: "Transforming Ideas", accent: "Into Reality" },
-    { text: "Technology That Empowers Business", before: "Technology That", accent: "Empowers Business" },
+    { text: "Software that fits how you work", before: "Software that fits", accent: "how you work" },
+    { text: "Websites that bring in enquiries", before: "Websites that", accent: "bring in enquiries" },
+    { text: "Apps your customers will use", before: "Apps your customers", accent: "will use" },
+    { text: "Chatbots that answer, not guess", before: "Chatbots that", accent: "answer, not guess" },
+    { text: "Less admin, more business", before: "Less admin,", accent: "more business" },
   ],
   description:
-    "Transform your ideas into powerful digital experiences with innovative technology, creative design, and intelligent solutions.",
+    "We design and build custom software, websites, mobile apps and AI chatbots for growing businesses. After launch, we stay on to keep them running.",
   primaryAction: { label: "Explore Our Services", to: "/services" },
   secondaryAction: { label: "Start a Project", to: "/start-project" },
-  note: "Practical digital solutions shaped around your business and your next idea.",
+  note: "Talk directly to the people who will build it, on WhatsApp, email or a call.",
   splitTitle: true,
   visual: true,
   scrollTarget: { id: "trust", label: "See how we help" },
@@ -34,26 +33,26 @@ export const challengeFeatures = [
   {
     icon: "activity",
     kicker: "The challenge",
-    title: "Slow, manual work",
+    title: "Copy-paste work",
     description:
-      "People spend valuable time re-entering data, chasing updates and coordinating disconnected tools.",
-    detail: "Automate handoffs and connect your core workflows.",
+      "Your team types the same data into three different tools and chases updates over calls and chat groups.",
+    detail: "We connect your tools and automate the repeated steps.",
   },
   {
     icon: "business",
     kicker: "The challenge",
-    title: "Hiring pressure",
+    title: "Not enough hands",
     description:
-      "Building every capability in-house can take time and add ongoing recruiting and management work.",
-    detail: "Add the software or dedicated support your work needs.",
+      "Hiring a developer, a designer and a support person takes months, and then they all need managing.",
+    detail: "Get the skills you need without building a full in-house team.",
   },
   {
     icon: "calendar",
     kicker: "The challenge",
-    title: "Coverage gaps",
+    title: "Missed messages after hours",
     description:
-      "Customer requests and routine operations do not always fit neatly inside your team’s working hours.",
-    detail: "Explore support coverage designed for your requirements.",
+      "Customers message at night and on weekends. By morning, some of them have already gone elsewhere.",
+    detail: "A chatbot or support cover helps you reply on time.",
   },
 ];
 
@@ -62,49 +61,49 @@ export const homeServices = [
     icon: "home",
     title: "Real Estate Software",
     description:
-      "Connect property, inventory, customer relationships and transaction workflows.",
+      "Track plots, units, leads, bookings and installments in one system instead of registers.",
     link: { label: "Explore real estate", to: "/services/real-estate-software" },
   },
   {
     icon: "code",
     title: "Custom Software",
     description:
-      "Replace awkward workarounds with tools that fit your business workflows.",
+      "Replace spreadsheets and workarounds with software built for your process.",
     link: { label: "Explore custom software", to: "/services/custom-software-development" },
   },
   {
     icon: "phone",
     title: "Mobile Applications",
     description:
-      "Build useful mobile experiences connected to the systems behind your business.",
+      "Android and iOS apps for your customers or for staff out in the field.",
     link: { label: "Explore mobile apps", to: "/services/mobile-app-development" },
   },
   {
     icon: "bot",
     title: "AI Chatbots",
     description:
-      "Explore conversational tools for customer questions and defined use cases.",
+      "Answer common customer questions around the clock and pass the rest to your team.",
     link: { label: "Explore AI chatbots", to: "/services/ai-chatbot-development" },
   },
   {
     icon: "globe",
     title: "Websites & Portals",
     description:
-      "Create responsive digital experiences for customers and internal teams.",
+      "Fast, mobile-friendly websites and portals that turn visitors into enquiries.",
     link: { label: "Explore web experiences", to: "/services/website-development" },
   },
   {
     icon: "business",
     title: "Outsourcing & BPO Support",
     description:
-      "Extend operations with agreed service coverage, task ownership and handoffs.",
+      "Data entry, customer support and back-office work, handled by our team.",
     link: { label: "Explore business support", to: "/services/bpo-outsourcing-services" },
   },
   {
     icon: "headset",
     title: "Ongoing Support",
     description:
-      "Keep software moving with maintenance and improvements as needs change.",
+      "Fixes, updates and new features after launch, so your system keeps working.",
     link: { label: "Explore ongoing support", to: "/services/software-maintenance-support" },
   },
 ];
@@ -113,7 +112,7 @@ export const homeWorkflow = {
   kicker: "Example workflow · Real estate",
   title: "From first enquiry to handover.",
   description:
-    "Connect customer conversations, property information and transaction progress.",
+    "Every lead, site visit, booking and installment in one place, instead of spread across registers and chat groups.",
   steps: [
     "Lead",
     "Site Visit",
@@ -180,7 +179,7 @@ export const engagementModels = [
     kicker: "Defined scope",
     title: "Project-based",
     description:
-      "For a specific product, feature set or business challenge with agreed deliverables.",
+      "You need one thing built: a website, an app or a system. Fixed scope, agreed deliverables, clear quote.",
     link: { label: "Get a quote", to: "/start-project" },
   },
   {
@@ -188,7 +187,7 @@ export const engagementModels = [
     kicker: "Extend your team",
     title: "Dedicated team",
     description:
-      "Bring together the skills and capacity needed for product or operations work.",
+      "You have ongoing work and need developers, designers or support staff working on it with you.",
     link: { label: "Get a quote", to: "/start-project" },
   },
   {
@@ -196,7 +195,7 @@ export const engagementModels = [
     kicker: "Ongoing care",
     title: "Monthly support",
     description:
-      "Plan recurring maintenance, improvements or business support.",
+      "Your system is live and you want someone looking after fixes, updates and improvements every month.",
     link: { label: "Get a quote", to: "/start-project" },
   },
 ];
@@ -216,42 +215,42 @@ export const homeFaqs = [
   {
     question: "How is pricing determined?",
     answer:
-      "Pricing depends on agreed scope, delivery approach and support requirements. Share what you need and we’ll discuss a tailored quote.",
+      "It depends on what you need built. A landing page and a multi-user business system are very different jobs. Send us the details and we’ll reply with a written scope and quote, so you can see exactly what you’re paying for.",
   },
   {
     question: "How long will my project take?",
     answer:
-      "Timing depends on the work, dependencies and decisions involved. We’ll outline a realistic plan after understanding your requirements.",
+      "A simple website usually takes weeks; larger systems are delivered in phases. You’ll get a timeline with the scope. The biggest factor is often how quickly feedback comes back.",
   },
   {
     question: "How do you approach security?",
     answer:
-      "Security needs vary by system and data. We can discuss access, handling, testing and relevant controls as part of defining your project.",
+      "We plan who can access what, how data is stored and what gets tested before launch at the start of the project, not as an afterthought.",
   },
   {
     question: "What support is available after launch?",
     answer:
-      "Maintenance and ongoing support can be discussed, including coverage and responsibilities that fit your needs.",
+      "Yes. Fixes, updates and improvements after launch can be arranged monthly or as needed.",
   },
   {
     question: "Who owns the code and deliverables?",
     answer:
-      "Ownership and licensing terms should be clearly agreed in your project contract before work begins.",
+      "It’s written into your contract before work starts, so there are no surprises later. Tell us what you need and we’ll put it in the proposal.",
   },
   {
     question: "How will we communicate?",
     answer:
-      "We’ll agree on points of contact, channels and an update rhythm during project planning.",
+      "Mostly WhatsApp and email, with calls or video meetings for reviews. You’ll have one point of contact who knows your project.",
   },
   {
     question: "Can I request revisions or changes?",
     answer:
-      "We’ll define feedback and revision expectations for the agreed scope and discuss how additional requests affect the plan.",
+      "Yes. Revision rounds are agreed in the scope. If your plans change mid-project, we’ll tell you how it affects time and cost before doing the extra work.",
   },
   {
     question: "Can we sign an NDA?",
     answer:
-      "Share confidentiality requirements before discussing sensitive project details so the appropriate agreement can be considered.",
+      "Yes. Mention it before sharing sensitive details and we’ll sign an NDA first.",
   },
 ];
 
@@ -283,11 +282,11 @@ export const homeSections = {
     buttonLabel: "Discuss your technology needs",
   },
   challenges: {
-    eyebrow: "The cost of staying stuck",
-    title: "When the way you work",
-    accent: "can’t keep up.",
+    eyebrow: "Sound familiar?",
+    title: "Your business grew.",
+    accent: "Your tools didn’t.",
     description:
-      "Manual processes, stretched teams and gaps in coverage make it harder to serve customers and grow with confidence.",
+      "Orders live in WhatsApp chats, customer records sit in three spreadsheets, and someone spends every Friday copying numbers into a report. That’s the kind of problem we fix.",
     buttonLabel: "Talk through your challenge",
   },
   services: {
@@ -299,10 +298,10 @@ export const homeSections = {
     buttonLabel: "Find the right service",
   },
   workflows: {
-    eyebrow: "Solutions by industry",
-    title: "A better workflow starts with your reality.",
+    eyebrow: "A real-estate example",
+    title: "One system from first enquiry to handover.",
     description:
-      "Explore example journeys, then shape the right fit around your requirements.",
+      "This is how a property business can follow a customer from the first call to the keys. We map your own steps the same way before building anything.",
     sectionAction: { label: "Explore Solutions", to: "/solutions" },
     buttonLabel: "Map a workflow with us",
   },
@@ -327,16 +326,16 @@ export const homeSections = {
   },
   engagement: {
     eyebrow: "Ways to work together",
-    title: "A flexible engagement, not a mystery price.",
+    title: "Three ways to work with us.",
     description:
-      "Tell us the outcome you need. We’ll discuss scope, timing and a quote that reflects the work.",
+      "Pick what fits today. You can switch later as the work changes.",
     buttonLabel: "Compare engagement options",
   },
   industries: {
-    eyebrow: "Industries we can support",
-    title: "Technology for your industry realities.",
+    eyebrow: "Industries",
+    title: "Built around how your industry works.",
     description:
-      "Start with the workflows, rules and customer needs that make your business distinct.",
+      "A clinic, a property developer and an online store run on very different rules. We start with yours.",
     sectionAction: { label: "Explore Solutions", to: "/solutions" },
     buttonLabel: "Tell us about your industry",
   },
@@ -351,14 +350,14 @@ export const homeSections = {
   },
   faq: {
     eyebrow: "Frequently asked questions",
-    title: "Questions worth asking before you begin.",
-    description: "Need an answer specific to your project? We can talk it through.",
+    title: "Questions people ask before hiring us.",
+    description: "Straight answers. If yours isn’t here, message us on WhatsApp.",
     buttonLabel: "Visit the full FAQ",
   },
   finalCta: {
-    eyebrow: "Make the next step simple",
+    eyebrow: "Let’s talk",
     title: "Tell us what’s slowing your business down.",
     description:
-      "Share a few details. We’ll review your needs and follow up to discuss a sensible next step.",
+      "Send a few lines about the problem. We’ll reply with questions, an honest view on what’s worth building, and a quote once the scope is clear.",
   },
 };

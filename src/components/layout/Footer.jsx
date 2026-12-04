@@ -4,6 +4,7 @@ import { companyLinks, exploreLinks, footerServiceLinks } from "../../data/pages
 import { Container } from "../ui/Container.jsx";
 import { useTheme } from "./ThemeProvider.jsx";
 import { FooterLinkGroup } from "./FooterLinkGroup.jsx";
+import { SocialLinks } from "./SocialLinks.jsx";
 
 export function Footer() {
   const { theme } = useTheme();
@@ -31,6 +32,8 @@ export function Footer() {
               Qordic Tech (Qordic Technologies) offers software and business
               support shaped around the way your organization works.
             </p>
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-ink">Follow us</p>
+            <SocialLinks className="mt-3" />
           </div>
 
           <FooterLinkGroup title="Services" links={footerServiceLinks} />

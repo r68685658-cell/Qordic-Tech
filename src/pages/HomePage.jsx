@@ -1,3 +1,4 @@
+import { ConnectSection } from "../components/sections/shared/ConnectSection.jsx";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Accordion } from "../components/sections/shared/Accordion.jsx";
@@ -116,9 +117,9 @@ export default function HomePage() {
       <Section className="bg-surface/55 phase8-ambient" id="technology-universe">
         <Container>
           <SectionTitle
-            eyebrow="Our technology universe"
-            title="Explore Our Technology Universe"
-            description="Discover the technologies and digital capabilities that power modern businesses."
+            eyebrow="What we build"
+            title="Everything your business needs online, under one roof"
+            description="Software, websites, apps, design, SEO and video from one team, so you don’t have to manage five different freelancers."
           />
           <TechnologyUniverse />
           <div className="mt-8 flex justify-center">
@@ -145,9 +146,9 @@ export default function HomePage() {
       <Section className="bg-surface/55 phase8-ambient" id="selected-work">
         <Container>
           <SectionTitle
-            eyebrow="Selected work"
-            title="Selected Work & Digital Experiences"
-            description="These are illustrative concept experiences, not completed client projects or customer results."
+            eyebrow="Concept work"
+            title="A look at how we design and build"
+            description="Concept projects that show our approach. Published client case studies will be added here."
           />
           <ConceptExperiences />
         </Container>
@@ -156,9 +157,9 @@ export default function HomePage() {
       <Section className="phase8-ambient" id="digital-demo">
         <Container>
           <SectionTitle
-            eyebrow="Try an interface concept"
-            title="Experience Digital Solutions"
-            description="Explore a small interactive workspace concept. All names, activity and counts below are sample demo data."
+            eyebrow="Try it yourself"
+            title="Click around a sample dashboard"
+            description="A small working concept of the kind of internal tool we build. The data inside is made up."
           />
           <SoftwareDemo />
         </Container>
@@ -167,9 +168,9 @@ export default function HomePage() {
       <Section className="bg-surface/55 phase8-ambient" id="why-qordic">
         <Container>
           <SectionTitle
-            eyebrow="A practical partner"
-            title="Why Businesses Choose QORDIC"
-            description="A clear scope, thoughtful communication and support planned around your business needs."
+            eyebrow="Why Qordic"
+            title="What working with us is like"
+            description="You talk to the people building your project, you get the scope in writing, and you see progress along the way instead of a surprise at the end."
           />
           <WhyQordic />
           <div className="mt-8 flex justify-center">
@@ -181,9 +182,9 @@ export default function HomePage() {
       <Section className="phase8-ambient" id="process-preview">
         <Container>
           <SectionTitle
-            eyebrow="How we build"
-            title="From Vision to Reality"
-            description="Every successful digital product starts with a clear process."
+            eyebrow="How we work"
+            title="From first call to launch, step by step"
+            description="Each stage ends with something you can review before we move on."
           />
           <VisionTimeline />
           <div className="mt-8 flex justify-center">
@@ -198,9 +199,9 @@ export default function HomePage() {
       <Section className="bg-surface/55 phase8-ambient" id="technology-ecosystem">
         <Container>
           <SectionTitle
-            eyebrow="A flexible technology ecosystem"
-            title="Technologies Behind Our Work"
-            description="Explore the capability areas that can come together in a project. The right tools depend on your requirements."
+            eyebrow="Technology"
+            title="The tools behind our work"
+            description="We choose the stack for each project based on what it needs, not on what’s fashionable."
           />
           <TechnologyEcosystem />
         </Container>
@@ -246,6 +247,8 @@ export default function HomePage() {
           </div>
         </Container>
       </Section>
+
+      <ConnectSection className="bg-surface/55" id="home-connect" />
 
       <CTASection
         {...homeSections.finalCta}

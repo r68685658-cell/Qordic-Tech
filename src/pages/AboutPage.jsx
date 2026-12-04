@@ -6,7 +6,9 @@ import { Link } from "react-router-dom";
 import { Button } from "../components/ui/Button.jsx";
 import { Container } from "../components/ui/Container.jsx";
 import { Section } from "../components/ui/Section.jsx";
+import { ConnectSection } from "../components/sections/shared/ConnectSection.jsx";
 import { serviceAreas } from "../data/services.js";
+import { servicePageByAreaId } from "../data/service-pages.js";
 import {
   aboutPageHero,
   aboutSections,
@@ -36,7 +38,16 @@ export default function AboutPage() {
                 {companyStory.description}
               </p>
               <p className="mt-3 leading-relaxed text-muted">
-                To discuss a requirement, visit our contact page or start a project inquiry.
+                Qordic Tech started with a simple observation: many growing
+                businesses still run on spreadsheets, paper registers and chat
+                groups, because the software they’ve tried doesn’t fit the way
+                they actually work. We build the tools that do, and we keep
+                supporting them after launch.
+              </p>
+              <p className="mt-3 leading-relaxed text-muted">
+                We work remotely with clients in {businessInfo.countryName} and
+                abroad. Projects start with a conversation, usually on WhatsApp
+                or a call, followed by a written scope and quote.
               </p>
               <nav className="mt-5" aria-label="Qordic Technologies service details">
                 <p className="mb-2 text-sm font-bold text-ink">Explore service details:</p>
@@ -45,7 +56,7 @@ export default function AboutPage() {
                     <li key={service.id}>
                       <Link
                         className="inline-flex rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-violet hover:text-violet-strong"
-                        to={`/services#${service.href}`}
+                        to={servicePageByAreaId[service.id] ? `/services/${servicePageByAreaId[service.id]}` : `/services#${service.href}`}
                       >
                         {service.title}
                       </Link>
@@ -97,9 +108,10 @@ export default function AboutPage() {
               </span>
             </h2>
             <p className="mt-4 max-w-prose leading-relaxed text-muted">
-              Qordic Technologies helps businesses build their digital presence
-              and improve the way they work through practical technology
-              solutions, creative services, and modern digital experiences.
+              From a first website to a full business system, we help
+              companies get online properly and spend less time on manual
+              work. Design, development, SEO and video all happen in one
+              team, so nothing gets lost between freelancers.
             </p>
             <ul
               className="mt-6 flex flex-wrap gap-2"
@@ -166,27 +178,11 @@ export default function AboutPage() {
           <FeatureGrid items={companyValues} columns={4} />
         </Container>
       </Section>
-      <Section as="section" id="contact-company">
-        <Container>
-          <div className="mb-9 max-w-3xl">
-            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-violet-strong">
-              {aboutSections.contact.eyebrow}
-            </p>
-            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
-              {aboutSections.contact.title}{" "}
-              <span className="bg-brand-gradient bg-clip-text text-transparent">
-                {aboutSections.contact.accent}
-              </span>
-            </h2>
-          </div>
-          <p className="max-w-prose text-muted">
-            Contact us to discuss your business needs, service options and project scope.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <Button to="/start-project">{aboutSections.contact.action}</Button>
-          </div>
-        </Container>
-      </Section>
+      <ConnectSection
+        eyebrow="Get in touch"
+        title="Talk to the Qordic team"
+        description="The quickest way to reach us is WhatsApp. You can also call, or follow us on Instagram and LinkedIn to see what we’re working on."
+      />
     </main>
   );
 }

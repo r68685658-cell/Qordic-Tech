@@ -161,10 +161,10 @@ const conceptExperiences = [
 ];
 
 const whyChooseQordic = [
-  { icon: MessageCircle, title: "Clear communication", description: "Agree on points of contact, channels and an update rhythm during project planning." },
-  { icon: Workflow, title: "Scope shaped around you", description: "Start with your workflows and constraints, then define the right next step together." },
-  { icon: ShieldCheck, title: "Security considered early", description: "Bring access, data handling and relevant risks into the conversation from the start." },
-  { icon: Sparkles, title: "Support beyond launch", description: "Discuss maintenance and improvements as your systems and priorities evolve." },
+  { icon: MessageCircle, title: "Clear communication", description: "One point of contact, real people on WhatsApp, email and calls. No ticket queues." },
+  { icon: Workflow, title: "Scope shaped around you", description: "We learn how your business runs today, then tell you honestly what is worth building." },
+  { icon: ShieldCheck, title: "Security considered early", description: "Access, data handling and testing are planned on day one, not patched in later." },
+  { icon: Sparkles, title: "Support beyond launch", description: "After launch we stay around for fixes, updates and the next round of improvements." },
 ];
 
 const technologyAreas = [
@@ -358,7 +358,7 @@ export function SoftwareDemo() {
             {view}
           </button>
         ))}
-        <span className="phase8-demo-sidebar-note">Illustrative interface only.<br />No customer data.</span>
+        <span className="phase8-demo-sidebar-note">Sample data only.</span>
       </div>
       <div className="phase8-demo-main">
         <div className="phase8-demo-topbar">
@@ -425,7 +425,7 @@ export function TechnologyEcosystem() {
           </Reveal>
         ))}
       </div>
-      <p className="phase8-caption">Specific platforms and tools are selected to suit each project; this capability map is not a vendor endorsement or fixed technology stack.</p>
+      <p className="phase8-caption">Tools are chosen per project. These are the areas we work across, not a fixed stack.</p>
     </>
   );
 }
@@ -436,9 +436,9 @@ export function PremiumProjectCTA() {
       <div className="phase8-cta-rings" aria-hidden="true"><i /><i /><i /></div>
       <Container className="phase8-project-cta-content">
         <Reveal>
-          <span className="phase8-cta-eyebrow"><Sparkles size={15} /> LET'S MAKE THE NEXT STEP CLEAR</span>
-          <h2 id="phase8-project-cta-title">Have an Idea? Let’s Build Something Exceptional.</h2>
-          <p>From useful software to connected digital experiences, let’s understand your vision and shape a practical path forward.</p>
+          <span className="phase8-cta-eyebrow"><Sparkles size={15} /> NEXT STEP</span>
+          <h2 id="phase8-project-cta-title">Got a project in mind? Let’s talk it through.</h2>
+          <p>Tell us what you want to build or fix. We’ll come back with questions, options and a clear next step.</p>
           <div className="phase8-cta-actions">
             <Button to="/start-project">Start Your Project <ArrowRight size={17} /></Button>
             <Link to="/start-project">Talk to Our Team <ArrowDownRight size={17} /></Link>

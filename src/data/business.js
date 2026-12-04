@@ -15,10 +15,29 @@ export const businessInfo = {
   country: "PK",
   countryName: "Pakistan",
   languages: ["English", "Urdu"],
-  // TODO(owner): add real public profile URLs (Google Business Profile share link,
-  // LinkedIn company page, Facebook, Instagram, X, YouTube, GitHub, Clutch...).
-  // These "sameAs" links are one of the strongest brand signals for Google's Knowledge Panel.
-  socialProfiles: [],
+  // Social links shown in the footer / contact areas.
+  // `isProfile: true` entries are also published as schema.org "sameAs" (a strong
+  // brand signal for Google's Knowledge Panel). Only real profile pages belong there.
+  // TODO(owner): add Facebook / YouTube / a LinkedIn company page (linkedin.com/company/...) when available.
+  socialLinks: [
+    {
+      name: "Instagram",
+      icon: "instagram",
+      handle: "@qordictechnologies26",
+      url: "https://www.instagram.com/qordictechnologies26/",
+      isProfile: true,
+    },
+    {
+      name: "LinkedIn",
+      icon: "linkedin",
+      handle: "Qordic Technologies",
+      url: "https://www.linkedin.com/in/qordic-technologies-43a910446/",
+      isProfile: true,
+    },
+  ],
+  get socialProfiles() {
+    return this.socialLinks.filter((link) => link.isProfile).map((link) => link.url);
+  },
   knowsAbout: [
     "Custom software development",
     "Web development",
