@@ -40,6 +40,17 @@ export function SiteLayout() {
                   Home
                 </Link>
               </li>
+              {(currentPage.breadcrumbs || []).map((crumb) => (
+                <li className="flex items-center gap-2" key={crumb.path}>
+                  <span aria-hidden="true">/</span>
+                  <Link
+                    className="rounded-sm transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    to={crumb.path}
+                  >
+                    {crumb.name}
+                  </Link>
+                </li>
+              ))}
               <li aria-hidden="true">/</li>
               <li aria-current="page" className="font-semibold text-ink">
                 {breadcrumbLabel}

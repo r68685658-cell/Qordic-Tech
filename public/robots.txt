@@ -1,4 +1,8 @@
+# robots.txt for https://qordictech.com
+# Admin and estimate pages are kept out of search with "noindex" (they must stay
+# crawlable so search engines can see that tag), so they are not blocked here.
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://qordictech.com/sitemap.xml

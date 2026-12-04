@@ -525,6 +525,6 @@ export const servicesSectionContent = {
     description:
       "These service areas can be scoped individually or combined when your requirements call for it.",
   },
-  detailsLinkLabel: "See service details",
+  detailsLinkLabel: "View service",
   listAction: "Tell us what you need",
 };

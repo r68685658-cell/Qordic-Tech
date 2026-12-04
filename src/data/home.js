@@ -63,49 +63,49 @@ export const homeServices = [
     title: "Real Estate Software",
     description:
       "Connect property, inventory, customer relationships and transaction workflows.",
-    link: { label: "Explore real estate", to: "/services#real-estate" },
+    link: { label: "Explore real estate", to: "/services/real-estate-software" },
   },
   {
     icon: "code",
     title: "Custom Software",
     description:
       "Replace awkward workarounds with tools that fit your business workflows.",
-    link: { label: "Explore custom software", to: "/services#custom-software" },
+    link: { label: "Explore custom software", to: "/services/custom-software-development" },
   },
   {
     icon: "phone",
     title: "Mobile Applications",
     description:
       "Build useful mobile experiences connected to the systems behind your business.",
-    link: { label: "Explore mobile apps", to: "/services#mobile-apps" },
+    link: { label: "Explore mobile apps", to: "/services/mobile-app-development" },
   },
   {
     icon: "bot",
     title: "AI Chatbots",
     description:
       "Explore conversational tools for customer questions and defined use cases.",
-    link: { label: "Explore AI chatbots", to: "/services#ai-chatbots" },
+    link: { label: "Explore AI chatbots", to: "/services/ai-chatbot-development" },
   },
   {
     icon: "globe",
     title: "Websites & Portals",
     description:
       "Create responsive digital experiences for customers and internal teams.",
-    link: { label: "Explore web experiences", to: "/services#websites" },
+    link: { label: "Explore web experiences", to: "/services/website-development" },
   },
   {
     icon: "business",
     title: "Outsourcing & BPO Support",
     description:
       "Extend operations with agreed service coverage, task ownership and handoffs.",
-    link: { label: "Explore business support", to: "/services#business-support" },
+    link: { label: "Explore business support", to: "/services/bpo-outsourcing-services" },
   },
   {
     icon: "headset",
     title: "Ongoing Support",
     description:
       "Keep software moving with maintenance and improvements as needs change.",
-    link: { label: "Explore ongoing support", to: "/services#support" },
+    link: { label: "Explore ongoing support", to: "/services/software-maintenance-support" },
   },
 ];
 

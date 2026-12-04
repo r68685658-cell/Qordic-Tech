@@ -1,0 +1,258 @@
+// Blog articles. Pure data (no JSX) so Node scripts can build the sitemap and llms.txt.
+// Body blocks: { type: "p" | "h2" | "h3" | "ul" | "ol" | "cta", ... }
+// To publish a new article, add an object here; routes, sitemap and schema update automatically.
+
+export const blogPosts = [
+  {
+    slug: "custom-software-development-cost",
+    title: "How Much Does Custom Software Development Cost? 9 Factors That Decide the Price",
+    metaTitle: "Custom Software Development Cost: 9 Factors | Qordic Tech",
+    description:
+      "What decides the cost of custom software? A practical guide to the 9 factors behind software development pricing and how to get an accurate quote.",
+    excerpt:
+      "Two software quotes for the 'same' idea can differ several times over. These are the factors that actually decide the price, and how to plan a budget you can trust.",
+    category: "Software Development",
+    datePublished: "2026-12-04",
+    dateModified: "2026-12-04",
+    readingMinutes: 7,
+    image: "/assets/services/custom-software.jpg",
+    imageAlt: "Developer workspace with code displayed on a computer.",
+    relatedServices: ["custom-software-development", "mobile-app-development", "website-development"],
+    body: [
+      { type: "p", text: "\"How much will it cost?\" is the first question almost every business asks about custom software, and the honest answer is: it depends on what you are building. Two quotes for what sounds like the same idea can differ several times over, because they are often describing very different products. This guide explains the factors that drive software development cost, so you can compare quotes properly and plan a realistic budget." },
+      { type: "h2", text: "1. Scope: the number of features and user roles" },
+      { type: "p", text: "Scope is the biggest cost driver. Every screen, form, report and permission rule has to be designed, built and tested. A system used by one type of user is simpler than one where customers, staff, managers and admins each see different data and actions. Listing your user roles and the top tasks each role must complete is the single most useful thing you can do before asking for a quote." },
+      { type: "h2", text: "2. Complexity of business rules" },
+      { type: "p", text: "Two features can look identical on screen but hide very different logic. A booking form is simple; a booking form that checks availability, applies discounts, handles installments and sends approvals to different managers is not. The more conditions, calculations and exceptions your process has, the more development and testing time it needs." },
+      { type: "h2", text: "3. Integrations with other systems" },
+      { type: "p", text: "Connecting to payment gateways, accounting software, CRMs, SMS or WhatsApp providers, maps or government portals adds work. Well-documented APIs are faster to integrate; older systems without APIs may need workarounds. Make a list of every tool the new software must exchange data with." },
+      { type: "h2", text: "4. Platforms: web, mobile or both" },
+      { type: "p", text: "A web application that works in the browser is usually the most economical starting point. Adding Android and iOS apps increases design, development, testing and app store work. Many businesses launch on the web first and add mobile apps once the core workflow is proven." },
+      { type: "h2", text: "5. Design and user experience" },
+      { type: "p", text: "A clean interface built from proven components costs less than a fully custom visual design with animations. Good UX design is not decoration, though; it reduces training time and user errors. Decide where polish matters most, for example on customer-facing screens, and keep internal tools simple." },
+      { type: "h2", text: "6. Data migration" },
+      { type: "p", text: "If your records currently live in spreadsheets or an old system, moving them into the new software takes planning: cleaning duplicates, mapping fields and verifying the result. Underestimating migration is a common reason projects run over budget." },
+      { type: "h2", text: "7. Security, compliance and performance" },
+      { type: "p", text: "Software that handles payments, personal data or medical information needs extra attention to access control, encryption, audit logs and testing. Systems expecting heavy traffic need performance planning. These requirements are worth stating up front so they are priced in rather than added later." },
+      { type: "h2", text: "8. Hosting and third-party services" },
+      { type: "p", text: "Beyond development, budget for running costs: cloud hosting, domain and email, SMS or messaging credits, map or AI API usage and app store developer accounts. These are usually monthly or yearly costs paid to the providers." },
+      { type: "h2", text: "9. Maintenance after launch" },
+      { type: "p", text: "Software needs updates, security patches, bug fixes and improvements after it goes live. Plan an ongoing support budget from the start, rather than treating launch as the finish line." },
+      { type: "h2", text: "How to get an accurate software quote" },
+      { type: "ol", items: [
+        "Describe the problem and the outcome you want, not just a list of features.",
+        "List user roles and the three to five most important tasks for each.",
+        "Name every system the software must connect to.",
+        "Share examples of tools you like and dislike, and why.",
+        "Separate must-have features from nice-to-have ones.",
+        "Ask each provider to confirm what is included: design, testing, deployment, documentation, code ownership and post-launch support.",
+      ] },
+      { type: "h2", text: "Reduce cost without reducing value: start with an MVP" },
+      { type: "p", text: "A minimum viable product (MVP) delivers the smallest version that solves the core problem for real users. It reaches your team sooner, costs less up front and gives you feedback to decide what to build next. Phased delivery also spreads cost over time and lowers the risk of building features nobody uses." },
+      { type: "h2", text: "Bottom line" },
+      { type: "p", text: "Custom software cost is driven by scope, complexity, integrations, platforms, design, data, security, running costs and maintenance. The clearer your requirements, the more accurate and comparable your quotes will be. If you would like help turning an idea into a clear scope, Qordic Technologies can review your requirements and prepare a tailored quote." },
+      { type: "cta", text: "Planning a software project? Share your requirements and get a tailored scope and quote.", label: "Get a project quote", to: "/start-project?service=Custom%20Software" },
+    ],
+    faqs: [
+      { question: "Why do software quotes vary so much?", answer: "Providers often interpret the same idea differently: one may quote a basic version while another includes design, integrations, testing and support. Comparing detailed scopes, not just totals, shows the real difference." },
+      { question: "Is a fixed price or hourly billing better?", answer: "Fixed pricing suits a clearly defined scope; time-based billing suits projects where requirements will evolve. Many projects use a fixed price per phase." },
+    ],
+  },
+  {
+    slug: "custom-software-vs-off-the-shelf",
+    title: "Custom Software vs Off-the-Shelf Software: Which Is Right for Your Business?",
+    metaTitle: "Custom Software vs Off-the-Shelf: How to Choose | Qordic Tech",
+    description:
+      "Custom software or an off-the-shelf product? Compare cost, speed, flexibility, ownership and scalability, with a simple checklist to decide which fits your business.",
+    excerpt:
+      "Ready-made software is fast to start; custom software fits your process exactly. Here is how to decide which one makes sense for your business right now.",
+    category: "Software Development",
+    datePublished: "2026-12-04",
+    dateModified: "2026-12-04",
+    readingMinutes: 6,
+    image: "/assets/services/erp-systems.jpg",
+    imageAlt: "Business software dashboard representing company systems.",
+    relatedServices: ["custom-software-development", "software-maintenance-support", "real-estate-software"],
+    body: [
+      { type: "p", text: "Every growing business eventually faces the same decision: keep using ready-made software, or build something designed specifically for the way you work? Both options can be right. The best choice depends on how unique your process is, how fast you need a solution and how much the software affects your competitive advantage." },
+      { type: "h2", text: "What is off-the-shelf software?" },
+      { type: "p", text: "Off-the-shelf software is a ready-made product sold to many customers, often as a monthly subscription. Accounting packages, general CRMs, project management tools and e-commerce platforms are typical examples. You configure it, but you cannot fundamentally change how it works." },
+      { type: "h2", text: "What is custom software?" },
+      { type: "p", text: "Custom software is built for a specific organisation's users, rules and data. It can be a complete platform, an internal tool or a layer that connects several existing products. You decide the features, the workflow and the priorities." },
+      { type: "h2", text: "Off-the-shelf software: pros and cons" },
+      { type: "ul", items: [
+        "Pro: quick to start, often within days.",
+        "Pro: lower upfront cost and predictable subscription pricing.",
+        "Pro: the vendor handles updates, hosting and security.",
+        "Con: you adapt your process to the tool, which can create workarounds.",
+        "Con: subscription costs grow with users and add-ons.",
+        "Con: limited control over features, data export and integrations.",
+      ] },
+      { type: "h2", text: "Custom software: pros and cons" },
+      { type: "ul", items: [
+        "Pro: fits your exact workflow, reducing manual steps and errors.",
+        "Pro: integrates with the specific tools you already use.",
+        "Pro: you control the roadmap, and ownership terms can be agreed in the contract.",
+        "Con: higher upfront investment and time to build.",
+        "Con: needs a plan for maintenance and updates after launch.",
+        "Con: requires clear requirements and your team's involvement during development.",
+      ] },
+      { type: "h2", text: "A simple checklist to decide" },
+      { type: "p", text: "Off-the-shelf software is usually the better choice if:" },
+      { type: "ul", items: [
+        "Your process is standard for your industry (for example, basic bookkeeping).",
+        "You need a solution this week, not this quarter.",
+        "A popular product already covers most of your must-have features.",
+      ] },
+      { type: "p", text: "Custom software is usually worth considering if:" },
+      { type: "ul", items: [
+        "Your team relies on spreadsheets and copy-pasting between several tools.",
+        "Your process is part of what makes your business different.",
+        "Subscription and per-user costs keep rising as you grow.",
+        "You need data from multiple systems combined in one place.",
+        "You are building a product to sell to your own customers.",
+      ] },
+      { type: "h2", text: "The hybrid approach" },
+      { type: "p", text: "It is rarely all or nothing. Many businesses keep proven products for standard tasks, such as accounting or email, and build custom software only for the part of the workflow that is unique. Custom integrations can also connect existing tools so data flows automatically between them." },
+      { type: "h2", text: "Conclusion" },
+      { type: "p", text: "Start with off-the-shelf tools when your needs are common and time is short. Move to custom software when workarounds start costing more than they save, or when the process itself is your advantage. If you are unsure, a short discovery conversation can map your workflow and show which parts genuinely need custom development." },
+      { type: "cta", text: "Not sure whether to build or buy? Talk through your workflow with Qordic Tech.", label: "Discuss your project", to: "/contact" },
+    ],
+    faqs: [
+      { question: "Is custom software more expensive than off-the-shelf software?", answer: "It usually costs more up front, but per-user subscription fees, add-ons and the time lost to workarounds can make ready-made software more expensive over several years for some businesses." },
+      { question: "Can custom software integrate with tools I already use?", answer: "Usually yes, if those tools provide APIs or data exports. Integrations are planned during scoping." },
+    ],
+  },
+  {
+    slug: "ai-chatbot-for-business-guide",
+    title: "AI Chatbots for Business: Use Cases, Limits and How to Plan One",
+    metaTitle: "AI Chatbot for Business: Use Cases & Planning Guide | Qordic Tech",
+    description:
+      "A practical guide to AI chatbots for business: the best use cases, real limitations, what data you need and a step-by-step plan for a website or WhatsApp chatbot.",
+    excerpt:
+      "AI chatbots can answer questions around the clock, but only if they are planned carefully. Here are the use cases that work, the risks to manage and a step-by-step plan.",
+    category: "Artificial Intelligence",
+    datePublished: "2026-12-04",
+    dateModified: "2026-12-04",
+    readingMinutes: 7,
+    image: "/assets/services/ai-chatbots.jpg",
+    imageAlt: "Abstract digital intelligence visualization.",
+    relatedServices: ["ai-chatbot-development", "website-development", "bpo-outsourcing-services"],
+    body: [
+      { type: "p", text: "AI chatbots have moved from novelty to everyday business tool. A well-planned assistant can answer common questions instantly, capture leads at midnight and help staff find information in seconds. A poorly planned one frustrates customers and gives confident but wrong answers. The difference is almost entirely in the planning." },
+      { type: "h2", text: "What is an AI chatbot?" },
+      { type: "p", text: "An AI chatbot is software that understands questions written in everyday language and responds conversationally. Modern chatbots use large language models (LLMs) and can be connected to your own approved content, such as service details, FAQs and policies, so their answers are grounded in your business information rather than general internet knowledge." },
+      { type: "h2", text: "Business use cases that work well" },
+      { type: "ul", items: [
+        "Customer FAQs: opening hours, services, process, delivery areas and policies.",
+        "Lead capture and qualification: collecting name, need, budget range and timeline before a sales call.",
+        "Appointment and enquiry routing: guiding visitors to the right service or person.",
+        "Order and status questions: when connected to your systems with appropriate access.",
+        "Internal knowledge search: helping staff find answers in manuals, SOPs and policies.",
+        "After-hours support: answering simple questions and promising a human follow-up for the rest.",
+      ] },
+      { type: "h2", text: "Limitations you should plan for" },
+      { type: "p", text: "AI models can produce plausible-sounding but incorrect answers. They should not make decisions about refunds, legal matters, medical advice or anything sensitive without human review. Good chatbot design accepts these limits instead of hiding them:" },
+      { type: "ul", items: [
+        "Restrict the assistant to approved information sources.",
+        "Define topics it must decline and hand over to a person.",
+        "Make the human handoff easy, for example a WhatsApp or contact form link.",
+        "Never ask for passwords or payment card details in chat.",
+        "Review conversations regularly to fix gaps and wrong answers.",
+      ] },
+      { type: "h2", text: "Website chatbot or WhatsApp chatbot?" },
+      { type: "p", text: "A website chatbot is the simplest starting point and helps visitors who are already researching your business. In markets where customers prefer messaging, a WhatsApp chatbot can be valuable, but it requires the WhatsApp Business Platform, approved message templates and adherence to its policies. Many businesses start on the website and add messaging channels later." },
+      { type: "h2", text: "How to plan an AI chatbot in 6 steps" },
+      { type: "ol", items: [
+        "Pick one clear goal, such as answering pre-sales questions or qualifying leads.",
+        "Collect the 30 to 50 questions customers ask most often, with your best answers.",
+        "Gather approved content: service pages, pricing process, policies and FAQs.",
+        "Decide the handoff rules: when and how a person takes over.",
+        "Launch to a limited audience, review real conversations and refine.",
+        "Measure usefulness: questions resolved, leads captured and handoff rate.",
+      ] },
+      { type: "h2", text: "What does an AI chatbot cost?" },
+      { type: "p", text: "Costs include the initial setup and integration, plus ongoing usage fees for the AI model and any messaging platform. The scope, number of channels, integrations with your systems and the volume of conversations all affect the total. Starting with a focused use case keeps both setup and running costs predictable." },
+      { type: "h2", text: "Conclusion" },
+      { type: "p", text: "The best business chatbots are narrow, honest about their limits and connected to a real person when needed. Start with your most repeated questions, ground the assistant in approved content and improve it from real conversations. Qordic Technologies can help you choose a use case and plan a chatbot with clear boundaries." },
+      { type: "cta", text: "Want a chatbot that answers your customers' real questions?", label: "Plan an AI chatbot", to: "/start-project?service=AI%20Chatbots" },
+    ],
+    faqs: [
+      { question: "Can an AI chatbot replace customer support staff?", answer: "It works best as a first line for repeated questions, freeing staff for complex and sensitive conversations. A human handoff should always be available." },
+      { question: "Is my business data safe with an AI chatbot?", answer: "That depends on how it is built. Limit the data the assistant can access, review the AI provider's data policies and avoid collecting sensitive information in chat." },
+    ],
+  },
+  {
+    slug: "how-to-choose-software-development-company-pakistan",
+    title: "How to Choose a Software Development Company in Pakistan: A 10-Point Checklist",
+    metaTitle: "How to Choose a Software Company in Pakistan | Qordic Tech",
+    description:
+      "Hiring a software house in Pakistan? Use this 10-point checklist to compare companies on scope, communication, code ownership, security, pricing and support.",
+    excerpt:
+      "Pakistan has a large, growing technology sector. Use this checklist to compare software houses on what actually matters before you sign a contract.",
+    category: "Guides",
+    datePublished: "2026-12-04",
+    dateModified: "2026-12-04",
+    readingMinutes: 6,
+    image: "/assets/services/websites-portals.jpg",
+    imageAlt: "Laptop workspace for web design and online services.",
+    relatedServices: ["custom-software-development", "website-development", "mobile-app-development"],
+    body: [
+      { type: "p", text: "Pakistan has a large and growing technology sector, with software houses serving local businesses and international clients alike. That choice is an advantage, but it also makes it harder to tell which company is the right fit for your project. Whether you are a local business or an overseas company considering outsourcing to Pakistan, this checklist helps you compare software development companies on what actually matters." },
+      { type: "h2", text: "1. Do they ask about your business before talking about technology?" },
+      { type: "p", text: "A good partner wants to understand your goals, users and constraints before recommending a solution. If a company quotes a price after a two-line message, the quote is probably based on assumptions you have not seen." },
+      { type: "h2", text: "2. Is the scope written down clearly?" },
+      { type: "p", text: "Ask for a written scope that lists features, user roles, integrations, what is excluded and what counts as a change request. A clear scope protects both sides and makes quotes comparable." },
+      { type: "h2", text: "3. Can they show relevant work, honestly labelled?" },
+      { type: "p", text: "Ask for examples similar to your project and what the company's role was. Be cautious of portfolios that cannot be explained in detail. Honest labelling, such as concept work versus delivered client projects, is a good sign of transparency." },
+      { type: "h2", text: "4. How will you communicate?" },
+      { type: "p", text: "Agree the channels, update frequency, meeting rhythm and a single point of contact. For international clients, confirm overlapping working hours with your time zone." },
+      { type: "h2", text: "5. Who owns the code, designs and accounts?" },
+      { type: "p", text: "Your contract should state ownership of source code, designs and content, and that hosting, domain and app store accounts are registered to your business or transferred at handover." },
+      { type: "h2", text: "6. How do they approach security and data?" },
+      { type: "p", text: "Ask how access is controlled, where data is stored, how passwords and secrets are handled and whether they will sign an NDA. Security should come up early in the conversation, not after launch." },
+      { type: "h2", text: "7. Do they deliver in phases?" },
+      { type: "p", text: "Phased delivery with regular demos lets you see progress, give feedback early and avoid surprises at the end. Ask what you will see in the first few weeks." },
+      { type: "h2", text: "8. How is testing handled?" },
+      { type: "p", text: "Clarify who tests, on which devices and browsers, and how you will review the work before it goes live." },
+      { type: "h2", text: "9. Is the pricing model clear?" },
+      { type: "p", text: "Fixed price, per phase or time-based billing can all work. What matters is that you understand what is included, the payment milestones and how changes are priced." },
+      { type: "h2", text: "10. What happens after launch?" },
+      { type: "p", text: "Ask about maintenance, bug-fix periods, response expectations and the cost of ongoing support. Software needs care after it goes live." },
+      { type: "h2", text: "Red flags to watch for" },
+      { type: "ul", items: [
+        "Guaranteed results or rankings that no one can honestly promise.",
+        "No written scope or contract.",
+        "Reluctance to discuss code ownership or account access.",
+        "Pressure to pay the full amount up front.",
+        "No clear contact person or communication plan.",
+      ] },
+      { type: "h2", text: "Final thoughts" },
+      { type: "p", text: "The right software development company is the one that understands your problem, communicates clearly and puts commitments in writing. Use this checklist in your first conversations and compare the answers side by side. Qordic Technologies is happy to answer every point on this list for your project." },
+      { type: "cta", text: "Comparing software companies? Ask us these 10 questions about your project.", label: "Contact Qordic Tech", to: "/contact" },
+    ],
+    faqs: [
+      { question: "Why outsource software development to Pakistan?", answer: "Pakistan has a large pool of technology professionals, strong English communication in the industry and time zones that can overlap with Europe, the Middle East and parts of Asia. Choosing the right company still matters more than the location." },
+      { question: "Should I sign an NDA with a software company?", answer: "If you will share sensitive business details, yes. Ask for an NDA before discussing confidential information." },
+    ],
+  },
+];
+
+export function getBlogPost(slug) {
+  return blogPosts.find((post) => post.slug === slug);
+}
+
+export function blogPostPath(slug) {
+  return `/blog/${slug}`;
+}
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatPostDate(value) {
+  return dateFormatter.format(new Date(`${value}T00:00:00Z`));
+}

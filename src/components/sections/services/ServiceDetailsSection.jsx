@@ -5,6 +5,7 @@ import { Reveal } from "../shared/Reveal.jsx";
 import { Button } from "../../ui/Button.jsx";
 import { Container } from "../../ui/Container.jsx";
 import { Section } from "../../ui/Section.jsx";
+import { servicePageByDetailsId } from "../../../data/service-pages.js";
 
 const serviceVisuals = {
   design: Palette,
@@ -99,7 +100,13 @@ export function ServiceDetailsSection({ service, index }) {
           <span>Technology choices</span>
           <p>Platforms, integrations and implementation details depend on your project requirements; we do not assume a fixed stack.</p>
         </div>
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {servicePageByDetailsId[service.id] && (
+            <Button to={`/services/${servicePageByDetailsId[service.id]}`}>
+              Full {service.title} {service.accent} guide
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </Button>
+          )}
           <Link
             className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold text-violet-strong transition-colors hover:bg-violet/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             to={`/start-project?service=${encodeURIComponent(service.need)}`}

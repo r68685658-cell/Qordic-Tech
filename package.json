@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender.js",
+    "build": "node scripts/generate-seo-files.js && vite build && node scripts/prerender.js",
     "pretest": "npm run build",
     "test": "node --test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seo": "node scripts/generate-seo-files.js",
+    "indexnow": "node scripts/indexnow.js"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

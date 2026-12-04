@@ -4273,3 +4273,48 @@ body::before {
     0 0 42px rgb(0 127 255 / 12%),
     inset 0 1px rgb(255 255 255 / 30%);
 }
+
+/* ===== Blog article typography ===== */
+.blog-prose {
+  @apply text-base leading-relaxed text-muted sm:text-lg;
+}
+.blog-prose > * + * {
+  @apply mt-5;
+}
+.blog-prose h2 {
+  @apply mt-12 scroll-mt-28 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl;
+}
+.blog-prose h3 {
+  @apply mt-8 text-xl font-bold text-ink;
+}
+.blog-prose ul,
+.blog-prose ol {
+  @apply grid gap-2 pl-6;
+}
+.blog-prose ul {
+  list-style: disc;
+}
+.blog-prose ol {
+  list-style: decimal;
+}
+.blog-prose li::marker {
+  @apply text-violet-strong;
+}
+.blog-cta {
+  @apply mt-10 flex flex-col items-start gap-4 rounded-card border border-violet/30 bg-violet/5 p-6 sm:flex-row sm:items-center sm:justify-between;
+}
+.blog-cta p {
+  @apply m-0 font-semibold text-ink;
+}
+.blog-toc {
+  @apply rounded-card border border-line bg-surface p-6;
+}
+.blog-toc h2 {
+  @apply text-sm font-extrabold uppercase tracking-[0.12em] text-violet-strong;
+}
+.blog-toc ul {
+  @apply mt-4 grid list-none gap-2 text-sm;
+}
+.blog-toc a {
+  @apply text-ink transition-colors hover:text-violet-strong;
+}

@@ -81,12 +81,20 @@ test("sitemap contains every indexable route and excludes noindex routes", () =>
 });
 
 test("Vercel maps each React route to its generated static HTML", () => {
+  const resolve = (item, routePath) => {
+    if (item.source === routePath) return item.destination;
+    const pattern = item.source.match(/^(.*)\/:slug$/);
+    if (!pattern || !routePath.startsWith(`${pattern[1]}/`)) return null;
+    const slug = routePath.slice(pattern[1].length + 1);
+    if (slug.includes("/")) return null;
+    return item.destination.replace(":slug", slug);
+  };
   for (const page of pages.filter((route) => route.path !== "/")) {
-    const rewrite = vercelConfig.services.app.rewrites.find(
-      (item) => item.source === page.path,
-    );
-    assert.ok(rewrite, `Missing Vercel rewrite for ${page.path}`);
-    assert.equal(rewrite.destination, `${page.path}/index.html`);
+    const destination = vercelConfig.services.app.rewrites
+      .map((item) => resolve(item, page.path))
+      .find(Boolean);
+    assert.ok(destination, `Missing Vercel rewrite for ${page.path}`);
+    assert.equal(destination, `${page.path}/index.html`);
   }
 });
 
@@ -152,4 +160,43 @@ test("About video uses optimized sources and a poster without autoplay", async (
   assert.match(html, /src="\/assets\/video\/qordic-company\.mp4" type="video\/mp4"/);
   assert.match(html, /preload="metadata"/);
   assert.doesNotMatch(html, /<video\b[^>]*\bautoplay\b/i);
+});
+
+function jsonLdNodes(html) {
+  return [...html.matchAll(
+    /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,
+  )].flatMap(([, content]) => JSON.parse(content));
+}
+
+for (const page of pages.filter((route) => route.kind === "service")) {
+  test(`service page ${page.path} has Service, FAQPage and 3-level breadcrumb schema`, async () => {
+    const nodes = jsonLdNodes(await routeHtml(page.path));
+    assert.ok(nodes.some((node) => node["@type"] === "Service"));
+    assert.ok(nodes.some((node) => node["@type"] === "FAQPage"));
+    const crumbs = nodes.find((node) => node["@type"] === "BreadcrumbList");
+    assert.equal(crumbs.itemListElement.length, 3);
+    assert.equal(crumbs.itemListElement[1].item, "https://qordictech.com/services");
+  });
+}
+
+for (const page of pages.filter((route) => route.kind === "post")) {
+  test(`blog post ${page.path} has BlogPosting schema and article meta`, async () => {
+    const html = await routeHtml(page.path);
+    const article = jsonLdNodes(html).find((node) => node["@type"] === "BlogPosting");
+    assert.ok(article);
+    assert.equal(article.datePublished, page.article.published);
+    assert.match(html, /property="og:type" content="article"/);
+  });
+}
+
+test("every page carries the Organization schema", async () => {
+  for (const page of pages) {
+    const nodes = jsonLdNodes(await routeHtml(page.path));
+    assert.ok(nodes.some((node) => node["@type"] === "Organization"), page.path);
+  }
+});
+
+test("prerendered pages are visible before JavaScript runs", async () => {
+  const html = await routeHtml("/services");
+  assert.doesNotMatch(html, /class="route-page-transition" style="opacity:0/);
 });

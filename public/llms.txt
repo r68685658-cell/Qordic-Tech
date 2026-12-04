@@ -1,0 +1,39 @@
+# Qordic Technologies (Qordic Tech)
+
+> Qordic Technologies (Qordic Tech) is an early-stage online technology startup offering custom software, websites and portals, mobile applications, AI chatbots, real-estate software, BPO support, graphic design, SEO, video editing and ongoing software support.
+
+- Website: https://qordictech.com/
+- Based in: Pakistan; serves clients worldwide (remote delivery)
+- Phone / WhatsApp: +92 346 2641229
+- Contact: https://qordictech.com/contact
+- Start a project: https://qordictech.com/start-project
+
+Qordic Technologies is also known as "Qordic Tech" and "Qordic". Pricing is quoted per project after a scoping conversation.
+
+## Services
+
+- [Custom Software Development](https://qordictech.com/services/custom-software-development): Custom software development by Qordic Tech: web applications, internal tools, workflow automation and system integrations built around your business process.
+- [Website Development](https://qordictech.com/services/website-development): Responsive business websites, landing pages and customer portals by Qordic Technologies, planned for clear content, fast loading and search visibility.
+- [Mobile App Development](https://qordictech.com/services/mobile-app-development): Mobile app development by Qordic Technologies: customer and staff apps for Android and iOS, planned around real user journeys and connected to your systems.
+- [AI Chatbot Development](https://qordictech.com/services/ai-chatbot-development): AI chatbot development by Qordic Technologies for websites and WhatsApp: answer customer questions, qualify leads and support teams with clear limits and human handoff.
+- [Real Estate Software](https://qordictech.com/services/real-estate-software): Real estate software by Qordic Tech: property listings, lead and customer CRM, booking, installment and document tracking for agencies, builders and developers.
+- [BPO & Outsourcing](https://qordictech.com/services/bpo-outsourcing-services): Outsourcing and BPO support from Qordic Technologies: back-office tasks, data entry, customer support and admin work with clear scope, coverage and handoffs.
+- [Maintenance & Support](https://qordictech.com/services/software-maintenance-support): Software and website maintenance by Qordic Technologies: bug fixes, updates, monitoring, security patches and planned improvements after launch.
+- [Graphic Design](https://qordictech.com/services/graphic-design): Graphic design by Qordic Technologies: logos, brand identity, social media posts, marketing materials and UI visuals designed for your audience.
+- [SEO Services](https://qordictech.com/services/seo-services): SEO services by Qordic Technologies: technical SEO audits, on-page optimisation, keyword research, local SEO and content planning to grow organic traffic.
+- [Video Editing](https://qordictech.com/services/video-editing): Video editing by Qordic Technologies: promotional videos, YouTube edits, reels and shorts, business presentations and product videos edited for each platform.
+
+## Company
+
+- [About](https://qordictech.com/about): Who Qordic Technologies is and what it offers.
+- [Process](https://qordictech.com/process): How projects move from discovery to launch and support.
+- [Solutions](https://qordictech.com/solutions): Industry solutions for real estate, healthcare, e-commerce and AI agents.
+- [Global delivery](https://qordictech.com/global): Remote, timezone-aware delivery for international clients.
+- [FAQ](https://qordictech.com/faq): Pricing, timelines, security, code ownership and support.
+
+## Guides
+
+- [How Much Does Custom Software Development Cost? 9 Factors That Decide the Price](https://qordictech.com/blog/custom-software-development-cost): What decides the cost of custom software? A practical guide to the 9 factors behind software development pricing and how to get an accurate quote.
+- [Custom Software vs Off-the-Shelf Software: Which Is Right for Your Business?](https://qordictech.com/blog/custom-software-vs-off-the-shelf): Custom software or an off-the-shelf product? Compare cost, speed, flexibility, ownership and scalability, with a simple checklist to decide which fits your business.
+- [AI Chatbots for Business: Use Cases, Limits and How to Plan One](https://qordictech.com/blog/ai-chatbot-for-business-guide): A practical guide to AI chatbots for business: the best use cases, real limitations, what data you need and a step-by-step plan for a website or WhatsApp chatbot.
+- [How to Choose a Software Development Company in Pakistan: A 10-Point Checklist](https://qordictech.com/blog/how-to-choose-software-development-company-pakistan): Hiring a software house in Pakistan? Use this 10-point checklist to compare companies on scope, communication, code ownership, security, pricing and support.

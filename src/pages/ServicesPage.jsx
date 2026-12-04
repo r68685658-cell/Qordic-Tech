@@ -13,6 +13,7 @@ import {
   servicesPageHero,
   servicesSectionContent,
 } from "../data/services.js";
+import { servicePageByAreaId } from "../data/service-pages.js";
 
 export default function ServicesPage() {
   return (
@@ -38,7 +39,9 @@ export default function ServicesPage() {
                       description: service.description,
                       link: {
                         label: servicesSectionContent.detailsLinkLabel,
-                        to: `#${service.href}`,
+                        to: servicePageByAreaId[service.id]
+                          ? `/services/${servicePageByAreaId[service.id]}`
+                          : `#${service.href}`,
                       },
                     },
                   ]}

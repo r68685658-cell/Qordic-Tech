@@ -1,6 +1,12 @@
 import { businessInfo } from "./business.js";
+import { blogPostPath, blogPosts } from "./blog-posts.js";
+import { servicePagePath, servicePages } from "./service-pages.js";
 
-const organizationSchema = {
+export const siteUrl = "https://qordictech.com";
+// Bump when site-wide content changes; used as <lastmod> for static pages in the sitemap.
+export const siteLastModified = "2026-12-04";
+
+export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": "https://qordictech.com/#organization",
@@ -16,7 +22,34 @@ const organizationSchema = {
     height: 512,
     caption: "Qordic Technologies",
   },
+  image: { "@id": "https://qordictech.com/#logo" },
   description: businessInfo.description,
+  telephone: businessInfo.telephone,
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      telephone: businessInfo.telephone,
+      contactType: "customer service",
+      areaServed: "Worldwide",
+      availableLanguage: businessInfo.languages,
+    },
+    {
+      "@type": "ContactPoint",
+      telephone: businessInfo.telephone,
+      contactType: "sales",
+      areaServed: "Worldwide",
+      availableLanguage: businessInfo.languages,
+    },
+  ],
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: businessInfo.country,
+  },
+  areaServed: [
+    { "@type": "Country", name: businessInfo.countryName },
+    { "@type": "Place", name: "Worldwide" },
+  ],
+  knowsAbout: businessInfo.knowsAbout,
   ...(businessInfo.socialProfiles.length
     ? { sameAs: businessInfo.socialProfiles }
     : {}),
@@ -28,76 +61,79 @@ export const websiteSchema = {
   "@id": "https://qordictech.com/#website",
   url: businessInfo.website,
   name: "Qordic Technologies",
-  alternateName: "Qordic Tech",
+  alternateName: ["Qordic Tech", "Qordic", "qordictech.com"],
+  inLanguage: "en",
   publisher: { "@id": "https://qordictech.com/#organization" },
 };
 
-export const pages = [
+const servicesCrumb = { name: "Services", path: "/services" };
+const blogCrumb = { name: "Blog", path: "/blog" };
+
+const corePages = [
   {
     path: "/",
     label: "Home",
-    title: "Qordic Tech | Qordic Technologies - Software Development",
+    title: "Qordic Tech | Software Development Company in Pakistan",
     description: businessInfo.metaDescription,
-    schema: organizationSchema,
-  },
-  {
-    path: "/privacy",
-    title: "Privacy Policy | Qordic Technologies",
-    description: "Learn how Qordic Technologies describes handling information submitted through this website.",
-  },
-  {
-    path: "/terms",
-    title: "Terms & Conditions | Qordic Technologies",
-    description: "Review the terms that govern use of the Qordic Technologies website.",
+    changefreq: "weekly",
+    priority: "1.0",
   },
   {
     path: "/services",
     label: "Services",
-    title: "Software & Digital Services | Qordic Technologies",
+    title: "Software Development & Digital Services | Qordic Tech",
     description:
-      "Explore custom software, website and mobile app development, AI chatbots, real-estate software, BPO support, SEO, graphic design, video editing and ongoing support.",
+      "Custom software, website and mobile app development, AI chatbots, real estate software, BPO, SEO, graphic design and video editing services by Qordic Technologies.",
+    priority: "0.9",
   },
   {
     path: "/solutions",
     label: "Solutions",
-    title: "Solutions | Qordic Technologies",
+    title: "Industry Software Solutions | Qordic Technologies",
     description:
-      "Explore Qordic Technologies technology solutions for real estate, healthcare, e-commerce, AI agents and more.",
+      "Software solutions for real estate, healthcare, e-commerce, AI agents and more: see how Qordic Technologies shapes systems around each industry's workflow.",
+    priority: "0.7",
   },
   {
     path: "/process",
     label: "Process",
-    title: "Process | Qordic Technologies",
+    title: "Our Software Development Process | Qordic Technologies",
     description:
-      "Learn how Qordic Technologies works through discovery, design, development, deployment and support.",
+      "How Qordic Technologies delivers software: discovery, design, development, deployment and ongoing support, in clear stages with regular check-ins.",
+    priority: "0.6",
   },
   {
     path: "/global",
     label: "Global",
-    title: "Global Delivery | Qordic Technologies",
+    title: "Remote Software Development for Global Clients | Qordic Tech",
     description:
-      "Discuss remote, timezone-aware delivery and support arrangements shaped around your team's operating hours and project needs.",
+      "Work with Qordic Tech from anywhere: remote, timezone-aware software development and support arranged around your team's operating hours.",
+    priority: "0.6",
   },
   {
     path: "/about",
     label: "About",
     title: "About Qordic Technologies (Qordic Tech)",
     description:
-      "Qordic Technologies (Qordic Tech) offers software, web, mobile, AI, real-estate, BPO, design, SEO, video and ongoing support services for businesses.",
+      "About Qordic Technologies (Qordic Tech): a technology startup from Pakistan offering software, web, mobile, AI, real-estate, BPO, design, SEO and video services.",
+    priority: "0.8",
   },
   {
     path: "/blog",
     label: "Blog",
-    title: "Blog Coming Soon | Qordic Technologies",
-    description: "Qordic Technologies' blog is being prepared; articles will be published here when ready.",
-    noindex: true,
+    title: "Blog: Software, AI & Digital Growth Guides | Qordic Tech",
+    description:
+      "Practical guides from Qordic Technologies on custom software, website and app development, AI chatbots, SEO and choosing the right technology partner.",
+    changefreq: "weekly",
+    priority: "0.7",
   },
   {
     path: "/faq",
     label: "FAQ",
-    title: "FAQ | Qordic Technologies",
+    title: "Software Development FAQs | Qordic Technologies",
     description:
-      "Read common Qordic Technologies questions about pricing, timelines, security, support, code ownership and communication.",
+      "Answers about pricing, timelines, security, support, code ownership, NDAs and communication when working with Qordic Technologies.",
+    priority: "0.6",
   },
   {
     path: "/estimate",
@@ -110,34 +146,95 @@ export const pages = [
   {
     path: "/contact",
     label: "Contact",
-    title: "Contact | Qordic Technologies",
+    title: "Contact Qordic Tech | Get a Software Project Quote",
     description:
-      "Tell Qordic Technologies what your business needs. Start a conversation about software, real estate platforms, AI chatbots, mobile apps and operational support.",
+      "Contact Qordic Technologies by form or WhatsApp (+92 346 2641229) about custom software, websites, mobile apps, AI chatbots, SEO or business support.",
+    priority: "0.8",
   },
   {
     path: "/start-project",
     label: "Start a Project",
-    title: "Start a Project | Qordic Technologies",
+    title: "Start a Software Project | Qordic Technologies",
     description:
-      "Tell Qordic Technologies about your software, real estate, website, design, SEO or video project.",
+      "Tell Qordic Technologies about your software, website, mobile app, AI chatbot, design, SEO or video project and get a tailored scope and quote.",
+    priority: "0.7",
+  },
+  {
+    path: "/privacy",
+    title: "Privacy Policy | Qordic Technologies",
+    description: "Learn how Qordic Technologies describes handling information submitted through this website.",
+    changefreq: "yearly",
+    priority: "0.2",
+  },
+  {
+    path: "/terms",
+    title: "Terms & Conditions | Qordic Technologies",
+    description: "Review the terms that govern use of the Qordic Technologies website.",
+    changefreq: "yearly",
+    priority: "0.2",
   },
 ];
+
+const serviceLandingPages = servicePages.map((service) => ({
+  path: servicePagePath(service.slug),
+  label: service.navLabel,
+  title: service.title,
+  description: service.description,
+  kind: "service",
+  slug: service.slug,
+  breadcrumbs: [servicesCrumb],
+  priority: "0.9",
+}));
+
+const blogPostPages = blogPosts.map((post) => ({
+  path: blogPostPath(post.slug),
+  label: post.title,
+  title: post.metaTitle,
+  description: post.description,
+  kind: "post",
+  slug: post.slug,
+  breadcrumbs: [blogCrumb],
+  ogType: "article",
+  image: post.image,
+  imageAlt: post.imageAlt,
+  article: {
+    published: post.datePublished,
+    modified: post.dateModified,
+    section: post.category,
+  },
+  lastmod: post.dateModified,
+  changefreq: "monthly",
+  priority: "0.7",
+}));
+
+export const pages = [...corePages, ...serviceLandingPages, ...blogPostPages];
 
 export const navigationLinks = [
   { path: "/", label: "Home" },
   { path: "/services", label: "Services" },
   { path: "/about", label: "About" },
+  { path: "/blog", label: "Blog" },
   { path: "/contact", label: "Contact" },
 ];
 
+export const footerServiceLinks = servicePages.map((service) => ({
+  label: service.navLabel,
+  to: servicePagePath(service.slug),
+}));
+
 export const exploreLinks = [
-  { label: "Services", to: "/services" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
+  { label: "All Services", to: "/services" },
+  { label: "Solutions", to: "/solutions" },
+  { label: "Our Process", to: "/process" },
+  { label: "Global Delivery", to: "/global" },
+  { label: "Blog", to: "/blog" },
+  { label: "FAQ", to: "/faq" },
 ];
 
 export const companyLinks = [
+  { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
+  { label: "Start a Project", to: "/start-project" },
   { label: "Privacy Policy", to: "/privacy" },
   { label: "Terms & Conditions", to: "/terms" },
 ];

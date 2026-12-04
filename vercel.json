@@ -7,21 +7,74 @@
       "buildCommand": "npm run build",
       "outputDirectory": "dist",
       "rewrites": [
-        { "source": "/admin/login", "destination": "/admin/login/index.html" },
-        { "source": "/admin/dashboard", "destination": "/admin/dashboard/index.html" },
-        { "source": "/services", "destination": "/services/index.html" },
-        { "source": "/solutions", "destination": "/solutions/index.html" },
-        { "source": "/process", "destination": "/process/index.html" },
-        { "source": "/global", "destination": "/global/index.html" },
-        { "source": "/about", "destination": "/about/index.html" },
-        { "source": "/blog", "destination": "/blog/index.html" },
-        { "source": "/faq", "destination": "/faq/index.html" },
-        { "source": "/estimate", "destination": "/estimate/index.html" },
-        { "source": "/contact", "destination": "/contact/index.html" },
-        { "source": "/start-project", "destination": "/start-project/index.html" },
-        { "source": "/privacy", "destination": "/privacy/index.html" },
-        { "source": "/terms", "destination": "/terms/index.html" },
-        { "source": "/admin/ai", "destination": "/index.html" }
+        {
+          "source": "/admin/login",
+          "destination": "/admin/login/index.html"
+        },
+        {
+          "source": "/admin/dashboard",
+          "destination": "/admin/dashboard/index.html"
+        },
+        {
+          "source": "/services",
+          "destination": "/services/index.html"
+        },
+        {
+          "source": "/solutions",
+          "destination": "/solutions/index.html"
+        },
+        {
+          "source": "/process",
+          "destination": "/process/index.html"
+        },
+        {
+          "source": "/global",
+          "destination": "/global/index.html"
+        },
+        {
+          "source": "/about",
+          "destination": "/about/index.html"
+        },
+        {
+          "source": "/blog",
+          "destination": "/blog/index.html"
+        },
+        {
+          "source": "/faq",
+          "destination": "/faq/index.html"
+        },
+        {
+          "source": "/estimate",
+          "destination": "/estimate/index.html"
+        },
+        {
+          "source": "/contact",
+          "destination": "/contact/index.html"
+        },
+        {
+          "source": "/start-project",
+          "destination": "/start-project/index.html"
+        },
+        {
+          "source": "/privacy",
+          "destination": "/privacy/index.html"
+        },
+        {
+          "source": "/terms",
+          "destination": "/terms/index.html"
+        },
+        {
+          "source": "/services/:slug",
+          "destination": "/services/:slug/index.html"
+        },
+        {
+          "source": "/blog/:slug",
+          "destination": "/blog/:slug/index.html"
+        },
+        {
+          "source": "/admin/ai",
+          "destination": "/index.html"
+        }
       ]
     },
     "backend": {
@@ -51,6 +104,31 @@
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
+        }
+      ]
+    },
     {
       "source": "/favicon.ico",
       "headers": [
@@ -130,11 +208,15 @@
       ]
     },
     {
-      "source": "/blog",
+      "source": "/llms.txt",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     },
@@ -176,23 +258,101 @@
     }
   ],
   "redirects": [
-    { "source": "/services/", "destination": "/services", "permanent": true },
-    { "source": "/solutions/", "destination": "/solutions", "permanent": true },
-    { "source": "/process/", "destination": "/process", "permanent": true },
-    { "source": "/global/", "destination": "/global", "permanent": true },
-    { "source": "/about/", "destination": "/about", "permanent": true },
-    { "source": "/blog/", "destination": "/blog", "permanent": true },
-    { "source": "/faq/", "destination": "/faq", "permanent": true },
-    { "source": "/estimate/", "destination": "/estimate", "permanent": true },
-    { "source": "/contact/", "destination": "/contact", "permanent": true },
-    { "source": "/start-project/", "destination": "/start-project", "permanent": true },
-    { "source": "/privacy/", "destination": "/privacy", "permanent": true },
-    { "source": "/terms/", "destination": "/terms", "permanent": true },
-    { "source": "/admin/ai/", "destination": "/admin/ai", "permanent": true },
-    { "source": "/admin", "destination": "/admin/login", "permanent": false },
-    { "source": "/admin/", "destination": "/admin/login", "permanent": false },
-    { "source": "/admin/login/", "destination": "/admin/login", "permanent": true },
-    { "source": "/admin/dashboard/", "destination": "/admin/dashboard", "permanent": true },
+    {
+      "source": "/services/",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/solutions/",
+      "destination": "/solutions",
+      "permanent": true
+    },
+    {
+      "source": "/process/",
+      "destination": "/process",
+      "permanent": true
+    },
+    {
+      "source": "/global/",
+      "destination": "/global",
+      "permanent": true
+    },
+    {
+      "source": "/about/",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/faq/",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/estimate/",
+      "destination": "/estimate",
+      "permanent": true
+    },
+    {
+      "source": "/contact/",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/start-project/",
+      "destination": "/start-project",
+      "permanent": true
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms/",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/admin/ai/",
+      "destination": "/admin/ai",
+      "permanent": true
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/login",
+      "permanent": false
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/login",
+      "permanent": false
+    },
+    {
+      "source": "/admin/login/",
+      "destination": "/admin/login",
+      "permanent": true
+    },
+    {
+      "source": "/admin/dashboard/",
+      "destination": "/admin/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/services/:slug/",
+      "destination": "/services/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug/",
+      "destination": "/blog/:slug",
+      "permanent": true
+    },
     {
       "source": "/(.*)",
       "has": [

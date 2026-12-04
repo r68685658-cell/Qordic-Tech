@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { companyLinks, exploreLinks } from "../../data/pages.js";
+import { businessInfo } from "../../data/business.js";
+import { companyLinks, exploreLinks, footerServiceLinks } from "../../data/pages.js";
 import { Container } from "../ui/Container.jsx";
 import { useTheme } from "./ThemeProvider.jsx";
 import { FooterLinkGroup } from "./FooterLinkGroup.jsx";
@@ -11,7 +12,7 @@ export function Footer() {
     <footer className="relative overflow-hidden border-t border-line bg-surface/80 pb-20 pt-14 sm:pb-12">
       <div className="footer-orbit pointer-events-none absolute -right-28 -top-28 size-80 rounded-full" aria-hidden="true" />
       <Container>
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_1fr_1fr_1fr]">
           <div>
             <Link
               className="site-logo-link inline-flex min-h-11 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -32,6 +33,7 @@ export function Footer() {
             </p>
           </div>
 
+          <FooterLinkGroup title="Services" links={footerServiceLinks} />
           <FooterLinkGroup title="Explore" links={exploreLinks} />
           <FooterLinkGroup title="Company" links={companyLinks} />
 
@@ -40,6 +42,13 @@ export function Footer() {
             <p className="mt-4 text-sm text-muted">Have a project in mind?</p>
             <div className="mt-4 grid gap-2 text-sm">
               <Link className="font-semibold text-ink hover:text-violet-strong" to="/contact">Contact Qordic Tech</Link>
+              <a className="text-muted hover:text-violet-strong" href={`tel:${businessInfo.telephone.replace(/-/g, "")}`}>
+                Phone: {businessInfo.telephoneDisplay}
+              </a>
+              <a className="text-muted hover:text-violet-strong" href={businessInfo.whatsappUrl} rel="noopener noreferrer" target="_blank">
+                WhatsApp: {businessInfo.telephoneDisplay}
+              </a>
+              <p className="text-muted">Based in {businessInfo.countryName}, serving clients worldwide.</p>
             </div>
           </div>
         </div>

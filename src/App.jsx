@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { PageMeta } from "./components/layout/PageMeta.jsx";
@@ -18,6 +18,8 @@ const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const ProjectInquiryPage = lazy(() => import("./pages/ProjectInquiryPage.jsx"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage.jsx"));
 const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
+const ServiceLandingPage = lazy(() => import("./pages/ServiceLandingPage.jsx"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage.jsx"));
 const AdminAIPage = lazy(() => import("./pages/AdminAIPage.jsx"));
 const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage.jsx"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage.jsx"));
@@ -97,7 +99,13 @@ export function AppRoutes() {
         />
         <Route element={<SiteLayout />}>
           {pages.map((page) => {
-            const Page = routeComponents[page.path];
+            let content;
+            if (page.kind === "service") content = <ServiceLandingPage slug={page.slug} />;
+            else if (page.kind === "post") content = <BlogPostPage slug={page.slug} />;
+            else {
+              const Page = routeComponents[page.path];
+              content = <Page />;
+            }
 
             return (
               <Route
@@ -106,7 +114,7 @@ export function AppRoutes() {
                 element={
                   <PageTransition>
                     <PageMeta page={page} />
-                    <Page />
+                    {content}
                   </PageTransition>
                 }
               />
@@ -135,13 +143,23 @@ export function AppRoutes() {
   );
 }
 
+// The first page a visitor (or crawler) lands on is prerendered HTML: render it
+// visible immediately so it can paint before JavaScript loads (better LCP / Core
+// Web Vitals). Only later client-side navigations get the fade-in transition.
+let hasCompletedFirstRender = false;
+
 function PageTransition({ children }) {
   const reduceMotion = useReducedMotion();
+  const [isFirstRender] = useState(() => !hasCompletedFirstRender);
+
+  useEffect(() => {
+    hasCompletedFirstRender = true;
+  }, []);
 
   return (
     <motion.div
       className="route-page-transition"
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      initial={reduceMotion || isFirstRender ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}
     >
