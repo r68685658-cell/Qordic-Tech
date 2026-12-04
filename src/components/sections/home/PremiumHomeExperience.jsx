@@ -292,37 +292,138 @@ export function TechnologyUniverse() {
   );
 }
 
+// Small looping illustrations, one per stage. They are decorative (aria-hidden) and only
+// animate while their stage is the active one on the road.
+function RoadScene({ index }) {
+  switch (index) {
+    case 0:
+      return (
+        <div className="road-scene road-map">
+          <svg viewBox="0 0 200 70" preserveAspectRatio="none"><path className="road-map-path" d="M20 52 C60 52 60 20 100 22 S150 48 182 16" pathLength="1" /></svg>
+          <i style={{ "--x": "10%", "--y": "62%", "--d": "0s" }} />
+          <i style={{ "--x": "50%", "--y": "26%", "--d": "0.35s" }} />
+          <i style={{ "--x": "90%", "--y": "18%", "--d": "0.7s" }} />
+        </div>
+      );
+    case 1:
+      return (
+        <div className="road-scene road-plan">
+          {[88, 66, 78].map((width, row) => (
+            <div className="road-plan-row" key={width} style={{ "--r": row }}>
+              <b />
+              <span style={{ "--w": `${width}%` }} />
+            </div>
+          ))}
+        </div>
+      );
+    case 2:
+      return (
+        <div className="road-scene road-design">
+          <div className="road-wire">
+            <span /><span /><span /><span />
+          </div>
+          <div className="road-ui">
+            <span /><span /><span /><span />
+          </div>
+        </div>
+      );
+    case 3:
+      return (
+        <div className="road-scene road-code">
+          {[44, 70, 56, 34].map((width, row) => (
+            <span key={`${width}-${row}`} style={{ "--w": `${width}%`, "--r": row, "--ind": row === 1 || row === 2 ? "0.9rem" : "0rem" }} />
+          ))}
+          <em />
+        </div>
+      );
+    case 4:
+      return (
+        <div className="road-scene road-tests">
+          {["Layout", "Forms", "Speed"].map((label, row) => (
+            <div className="road-test-row" key={label} style={{ "--r": row }}>
+              <svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" pathLength="1" /></svg>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      );
+    default:
+      return (
+        <div className="road-scene road-launch">
+          <span className="road-fly"><span className="road-trail" />
+          <Rocket className="road-rocket" size={26} /></span>
+          <span className="road-live"><i />Live</span>
+        </div>
+      );
+  }
+}
+
 export function VisionTimeline() {
   const reduceMotion = useReducedMotion();
+  const roadRef = useRef(null);
+  const [live, setLive] = useState(false);
+  const [active, setActive] = useState(-1);
+
+  // The glowing line and the dot are driven by one CSS variable (--p, 0 to 1) so scrolling
+  // never re-renders the page; React only re-renders when the active step changes.
+  useEffect(() => {
+    const road = roadRef.current;
+    if (!road || reduceMotion) return undefined;
+    setLive(true);
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = road.getBoundingClientRect();
+      const focus = window.innerHeight * 0.55;
+      const progress = Math.min(1, Math.max(0, (focus - rect.top) / rect.height));
+      road.style.setProperty("--p", progress.toFixed(4));
+
+      const items = road.querySelectorAll(".road-item");
+      let current = -1;
+      items.forEach((item, index) => {
+        if (item.getBoundingClientRect().top + 40 < focus) current = index;
+      });
+      setActive((previous) => (previous === current ? previous : current));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [reduceMotion]);
+
   return (
-    <div className="phase8-timeline-wrap">
-      <motion.div
-        className="phase8-timeline-progress"
-        initial={{ scaleX: reduceMotion ? 1 : 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: reduceMotion ? 0 : 1.15, ease: "easeOut" }}
-        aria-hidden="true"
-      />
-      <ol className="phase8-timeline">
-        {stages.map(({ icon: Icon, ...stage }, index) => (
-          <motion.li
-            className="phase8-timeline-item"
-            key={stage.title}
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : index * 0.05 }}
-          >
-            <div className="phase8-timeline-stage">
-              <span className="phase8-timeline-icon"><Icon size={20} aria-hidden="true" /></span>
-              <span className="phase8-timeline-number">0{index + 1}</span>
-              <h3>{stage.title}</h3>
-              <p>{stage.description}</p>
-            </div>
-          </motion.li>
-        ))}
-      </ol>
+    <div className="road-wrap">
+      <div className="road" ref={roadRef} data-live={live ? "true" : undefined}>
+        <div className="road-line" aria-hidden="true">
+          <span className="road-fill" />
+          <span className="road-dot" />
+        </div>
+        <ol className="road-list">
+          {stages.map(({ icon: Icon, ...stage }, index) => (
+            <li
+              className={`road-item${index <= active ? " is-reached" : ""}${index === active ? " is-active" : ""}`}
+              key={stage.title}
+            >
+              <span className="road-node" aria-hidden="true"><Icon size={20} /></span>
+              <div className="road-card">
+                <span className="road-number">Step 0{index + 1}</span>
+                <h3>{stage.title}</h3>
+                <p>{stage.description}</p>
+                <div className="road-scene-box" aria-hidden="true"><RoadScene index={index} /></div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
       <p className="phase8-caption">A typical project flow; stages are tailored to the agreed scope.</p>
     </div>
   );
@@ -446,15 +547,68 @@ export function SoftwareDemo() {
   );
 }
 
+// Decorative mini-animations, one per "Why Qordic" card (pure CSS, hidden from screen readers).
+function WhyVisual({ index }) {
+  switch (index) {
+    case 0:
+      return (
+        <div className="why-visual why-chat">
+          <span className="why-bubble why-bubble-in">Can we add online booking?</span>
+          <span className="why-bubble why-bubble-out">Yes. Sharing the plan today.</span>
+          <span className="why-bubble why-bubble-in why-typing"><i /><i /><i /></span>
+        </div>
+      );
+    case 1:
+      return (
+        <div className="why-visual why-scope">
+          {[
+            ["-70%", "-60%", "wide"],
+            ["60%", "-80%", ""],
+            ["-40%", "70%", ""],
+            ["80%", "50%", "wide"],
+            ["-90%", "10%", ""],
+            ["30%", "80%", "wide"],
+          ].map(([fx, fy, size], block) => (
+            <b className={size ? `why-block why-block-${size}` : "why-block"} key={block} style={{ "--fx": fx, "--fy": fy, "--b": block }} />
+          ))}
+        </div>
+      );
+    case 2:
+      return (
+        <div className="why-visual why-shield">
+          <svg viewBox="0 0 64 74" role="presentation">
+            <path className="why-shield-body" d="M32 3 6 13v22c0 17 11 30 26 36 15-6 26-19 26-36V13Z" />
+            <path className="why-shield-check" d="m21 37 8 8 15-17" pathLength="1" />
+          </svg>
+          <span className="why-scan" />
+        </div>
+      );
+    default:
+      return (
+        <div className="why-visual why-pulse">
+          <svg viewBox="0 0 240 60" preserveAspectRatio="none" role="presentation">
+            <path className="why-pulse-base" d="M0 30h62l8-6 8 6h14l8-24 12 48 10-24h118" />
+            <path className="why-pulse-run" d="M0 30h62l8-6 8 6h14l8-24 12 48 10-24h118" pathLength="1" />
+          </svg>
+          <span className="why-ring" />
+          <span className="why-ring why-ring-late" />
+        </div>
+      );
+  }
+}
+
 export function WhyQordic() {
   return (
-    <div className="phase8-why-grid">
+    <div className="why-bento">
       {whyChooseQordic.map(({ icon: Icon, ...item }, index) => (
-        <Reveal key={item.title} delay={index * 0.055}>
-          <SpotlightCard className="phase8-why-card">
-            <span className="phase8-card-icon"><Icon size={21} aria-hidden="true" /></span>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
+        <Reveal className={`why-cell why-cell-${index + 1}`} key={item.title} delay={index * 0.055}>
+          <SpotlightCard className="phase8-why-card why-card">
+            <div className="why-visual-box" aria-hidden="true"><WhyVisual index={index} /></div>
+            <div className="why-copy">
+              <span className="phase8-card-icon"><Icon size={21} aria-hidden="true" /></span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
           </SpotlightCard>
         </Reveal>
       ))}
