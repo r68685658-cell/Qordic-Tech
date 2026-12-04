@@ -136,6 +136,8 @@ a {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* clip (unlike hidden) does not create a scroll container, so position: sticky works inside */
+  overflow: clip;
 }
 
 .phase8-ambient::before {
@@ -4584,4 +4586,97 @@ body::before {
   .svc-set[aria-hidden], .svc-track .svc-set:nth-child(2) { display: none; }
   .svc-card, .svc-card:hover { transition: none; transform: none; }
   .svc-card::after { animation: none; }
+}
+
+
+/* ===== Home: "What we build" cards ===== */
+.phase8-universe-item { min-width: 0; }
+.phase8-universe-card {
+  --lift: 0px;
+  transform: perspective(1000px) translateY(var(--lift)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 180ms ease-out, border-color 300ms ease, box-shadow 400ms ease;
+}
+.phase8-universe-card::before {
+  background: radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgb(84 190 255 / 24%), transparent 70%);
+}
+/* animated gradient edge along the top */
+.phase8-universe-card::after {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  height: 3px;
+  background: linear-gradient(90deg, #1f9bff, #7c5cf0, #1fd1ff, #1f9bff);
+  background-size: 250% 100%;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  animation: universeEdge 3.2s linear infinite;
+  content: "";
+}
+@keyframes universeEdge { to { background-position: -250% 0; } }
+
+@media (hover: hover) {
+  .phase8-universe-card:hover {
+    --lift: -10px;
+    border-color: rgb(92 173 255 / 65%);
+    box-shadow: 0 34px 80px rgb(24 90 200 / 34%), 0 0 0 1px rgb(92 173 255 / 25%);
+  }
+  .phase8-universe-card:hover::after { opacity: 1; }
+  /* image zooms and drifts against the cursor */
+  .phase8-universe-card:hover .phase8-service-visual > img {
+    transform:
+      scale(1.14)
+      translate(calc((50% - var(--spot-x)) * 0.05), calc((50% - var(--spot-y)) * 0.05));
+  }
+  .phase8-universe-card:hover .phase8-card-icon {
+    transform: rotate(-9deg) scale(1.14);
+    box-shadow: 0 0 34px rgb(92 190 255 / 45%);
+  }
+  .phase8-universe-card:hover li { color: var(--color-ink); transform: translateX(8px); }
+  .phase8-universe-card:hover li svg { color: #3fe0a8; transform: scale(1.35) rotate(-8deg); }
+  .phase8-universe-card:hover a svg { transform: translate(5px, -5px); }
+}
+.phase8-universe-card .phase8-card-icon { transition: transform 380ms cubic-bezier(.2,.8,.2,1), box-shadow 380ms ease; }
+.phase8-universe-card li { transition: transform 360ms cubic-bezier(.2,.8,.2,1), color 300ms ease; }
+.phase8-universe-card li svg { transition: transform 360ms cubic-bezier(.2,.8,.2,1), color 300ms ease; }
+.phase8-universe-card a svg { transition: transform 260ms ease; }
+.phase8-universe-card li:nth-child(2),
+.phase8-universe-card li:nth-child(2) svg { transition-delay: 70ms; }
+.phase8-universe-card li:nth-child(3),
+.phase8-universe-card li:nth-child(3) svg { transition-delay: 140ms; }
+
+/* Phones: one column, cards pile up like a deck while scrolling */
+@media (max-width: 760px) {
+  .phase8-universe-grid { grid-template-columns: 1fr; gap: 2.4rem; padding-bottom: 1rem; }
+  .phase8-universe-item {
+    position: sticky;
+    top: calc(5.2rem + var(--i, 0) * 0.85rem);
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--stack, 0) * 0.07));
+    filter: brightness(calc(1 - var(--stack, 0) * 0.4));
+    will-change: transform;
+  }
+  .phase8-universe-card,
+  :root[data-theme="dark"] .phase8-universe-card {
+    min-height: 0;
+    box-shadow: 0 -14px 40px rgb(0 0 0 / 30%);
+    /* fully opaque, otherwise the card underneath shows through the stack */
+    background:
+      linear-gradient(145deg, rgb(255 255 255 / 4%), transparent 58%),
+      linear-gradient(145deg, #0a1a2b, #060f19),
+      var(--color-page);
+    backdrop-filter: none;
+  }
+  :root[data-theme="light"] .phase8-universe-card {
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)),
+      var(--color-page);
+    box-shadow: 0 -12px 34px rgb(13 40 80 / 14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase8-universe-item { position: static; transform: none; filter: none; }
+  .phase8-universe-card, .phase8-universe-card * { transition: none !important; }
+  .phase8-universe-card::after { animation: none; }
+  .phase8-universe-card:hover { --lift: 0px; }
 }

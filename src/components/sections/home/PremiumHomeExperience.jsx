@@ -25,7 +25,7 @@ import {
   Sparkles,
   Workflow,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "../shared/Reveal.jsx";
 import { Button } from "../../ui/Button.jsx";
@@ -178,7 +178,7 @@ const technologyAreas = [
   { icon: Boxes, title: "Business platforms", description: "Business and real-estate workflows and capabilities." },
 ];
 
-function SpotlightCard({ className = "", children, cursor, ...props }) {
+function SpotlightCard({ className = "", children, cursor, tilt = 4, ...props }) {
   function updateTilt(event) {
     if (event.pointerType !== "mouse") return;
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -186,8 +186,8 @@ function SpotlightCard({ className = "", children, cursor, ...props }) {
     const y = (event.clientY - bounds.top) / bounds.height;
     event.currentTarget.style.setProperty("--spot-x", `${x * 100}%`);
     event.currentTarget.style.setProperty("--spot-y", `${y * 100}%`);
-    event.currentTarget.style.setProperty("--tilt-x", `${(0.5 - y) * 4}deg`);
-    event.currentTarget.style.setProperty("--tilt-y", `${(x - 0.5) * 4}deg`);
+    event.currentTarget.style.setProperty("--tilt-x", `${(0.5 - y) * tilt}deg`);
+    event.currentTarget.style.setProperty("--tilt-y", `${(x - 0.5) * tilt}deg`);
   }
 
   function resetTilt(event) {
@@ -211,31 +211,82 @@ function SpotlightCard({ className = "", children, cursor, ...props }) {
 }
 
 export function TechnologyUniverse() {
+  const reduceMotion = useReducedMotion();
+  const gridRef = useRef(null);
+
+  // Phones: cards stack on top of each other while scrolling (CSS sticky). Here we only
+  // measure how far the next card has slid over each card, so the card underneath can
+  // shrink and dim a little, which creates the "deck of cards" depth.
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || reduceMotion) return undefined;
+    const phone = window.matchMedia("(max-width: 760px)");
+    const items = Array.from(grid.children);
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      items.forEach((item, index) => {
+        const next = items[index + 1];
+        if (!phone.matches || !next) {
+          item.style.setProperty("--stack", "0");
+          return;
+        }
+        const stickyTop = parseFloat(getComputedStyle(item).top) || 0;
+        const overlap = 1 - (next.getBoundingClientRect().top - stickyTop - 14) / item.offsetHeight;
+        item.style.setProperty("--stack", Math.min(1, Math.max(0, overlap)).toFixed(3));
+      });
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    phone.addEventListener("change", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      phone.removeEventListener("change", schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [reduceMotion]);
+
   return (
-    <div className="phase8-universe-grid">
+    <div className="phase8-universe-grid" ref={gridRef}>
       {technologyCards.map(({ icon: Icon, ...item }, index) => (
-        <Reveal key={item.title} delay={(index % 3) * 0.045}>
-          <SpotlightCard className="phase8-universe-card" cursor={item.cursor}>
-            <div className={`phase8-service-visual phase8-service-${item.visual}`}>
-              <img
-                src={item.image}
-                alt={item.imageAlt}
-                width={item.imageWidth}
-                height={item.imageHeight}
-                loading="lazy"
-                decoding="async"
-                sizes="(max-width: 819px) calc(100vw - 3rem), (max-width: 1279px) 30vw, 360px"
-              />
-            </div>
-            <span className="phase8-card-icon"><Icon size={22} aria-hidden="true" /></span>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-            <ul>{item.capabilities.map((capability) => <li key={capability}><Check size={14} />{capability}</li>)}</ul>
-            <Link to={item.to} aria-label={`${item.label}: ${item.title}`}>
-              {item.label}<ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </SpotlightCard>
-        </Reveal>
+        <div className="phase8-universe-item" key={item.title} style={{ "--i": index }}>
+          <motion.div
+            className="h-full"
+            initial={reduceMotion ? false : { opacity: 0, y: 70, rotateX: -16, scale: 0.92 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : (index % 3) * 0.12, ease: [0.2, 0.8, 0.2, 1] }}
+            style={{ transformPerspective: 1100 }}
+          >
+            <SpotlightCard className="phase8-universe-card" cursor={item.cursor} tilt={10}>
+              <div className={`phase8-service-visual phase8-service-${item.visual}`}>
+                <img
+                  src={item.image}
+                  alt={item.imageAlt}
+                  width={item.imageWidth}
+                  height={item.imageHeight}
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(max-width: 819px) calc(100vw - 3rem), (max-width: 1279px) 30vw, 360px"
+                />
+              </div>
+              <span className="phase8-card-icon"><Icon size={22} aria-hidden="true" /></span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <ul>{item.capabilities.map((capability) => <li key={capability}><Check size={14} />{capability}</li>)}</ul>
+              <Link to={item.to} aria-label={`${item.label}: ${item.title}`}>
+                {item.label}<ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </SpotlightCard>
+          </motion.div>
+        </div>
       ))}
     </div>
   );
