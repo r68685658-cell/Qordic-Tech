@@ -89,27 +89,46 @@ def test_public_chat_retrieval_excludes_future_erp_knowledge(monkeypatch, tmp_pa
     assert [item["title"] for item in results] == ["Website services"]
 
 
-def test_system_prompt_always_includes_verified_company_services():
+def test_system_prompt_always_includes_core_company_facts_and_english_only_rule():
     prompt = main.system_prompt([])
 
-    assert "QORDIC Technologies is a technology-focused company" in prompt
     for service in (
-        "Software Development",
+        "Custom Software Development",
         "Website Development",
-        "Graphic Designing",
-        "Search Engine Optimization (SEO)",
+        "Mobile App Development",
+        "AI Chatbot Development",
+        "Real Estate Software",
+        "SEO Services",
+        "Graphic Design",
         "Video Editing",
-        "Real Estate Solutions",
     ):
         assert service in prompt
-    assert "even when no retrieved reference excerpts are available" in prompt
-    assert "Suggest WhatsApp" in prompt
-    assert "/start-project" in prompt
-    assert "Treat each service description as a closed set of facts" in prompt
-    assert "Do not add keyword research, on-page or technical SEO, backlinks, rankings, analytics, or reporting" in prompt
-    assert "do not claim specific programming stacks, e-commerce, CMS, or maintenance/support" in prompt
-    assert "do not promise measurable results, more sales, leads, or visitors" in prompt
+    assert "Always reply in clear, professional English only" in prompt
+    assert "Do not reply in Urdu or Roman Urdu" in prompt
+    assert "Never invent prices" in prompt
+    assert "https://qordictech.com/start-project" in prompt
+    assert "https://wa.me/923462641229" in prompt
     assert "[No additional indexed company knowledge is currently available.]" in prompt
+
+
+def test_site_knowledge_search_finds_the_right_section_without_embeddings():
+    top = lambda question: [item["id"] for item in main.search_site_knowledge(question)]
+
+    assert top("I need an app for my restaurant")[0] == "service:mobile-app-development"
+    assert top("Do you do SEO for google ranking?")[0] == "service:seo-services"
+    assert top("mujhe apni property ke liye software chahiye")[0] == "service:real-estate-software"
+    assert top("what is your phone number")[0] == "contact"
+    assert "service:website-development" in top("How much does a website cost?")
+    assert top("hello") == []
+
+
+def test_relevant_site_sections_are_injected_into_the_prompt():
+    sections = main.search_site_knowledge("Can you build a WhatsApp chatbot?")
+    prompt = main.system_prompt([], sections)
+
+    assert "AI Chatbot Development" in prompt
+    assert "SECTIONS MOST RELEVANT TO THIS QUESTION" in prompt
+    assert "No specific section matched" not in prompt
 
 
 def test_admin_token_is_signed_and_expires(monkeypatch):
@@ -477,10 +496,12 @@ def test_text_extraction_accepts_plain_text_and_rejects_unknown_file():
         main.clean_extract_text("image.png", b"not text")
 
 
-def test_unknown_company_answers_are_honest_and_match_language():
-    assert "don't have confirmed information" in main.unknown_answer("What are your exact prices?")
-    assert "Mere paas" in main.unknown_answer("Apki company kya services provide karti hai?")
-    assert "میرے پاس" in main.unknown_answer("آپ کی قیمت کیا ہے؟")
+def test_unknown_company_answers_are_honest_and_always_english():
+    for question in ("What are your exact prices?", "Apki company kya services provide karti hai?", "آپ کی قیمت کیا ہے؟"):
+        answer = main.unknown_answer(question)
+        assert "don't have confirmed information" in answer
+        assert "Mere paas" not in answer
+        assert "میرے" not in answer
 
 
 def test_groq_chat_uses_server_credentials_and_configured_model(monkeypatch):
@@ -565,8 +586,8 @@ def test_chat_streams_groq_response_without_embedding_provider(monkeypatch, tmp_
     assert captured["payload"]["model"] == "test-groq-model"
     assert captured["payload"]["stream"] is True
     assert captured["payload"]["messages"][0]["role"] == "system"
-    assert "QORDIC Technologies is a technology-focused company" in captured["payload"]["messages"][0]["content"]
-    assert "Search Engine Optimization (SEO)" in captured["payload"]["messages"][0]["content"]
+    assert "Always reply in clear, professional English only" in captured["payload"]["messages"][0]["content"]
+    assert "SEO Services" in captured["payload"]["messages"][0]["content"]
     assert captured["headers"]["Authorization"] == "Bearer test-groq-secret"
     assert "test-groq-secret" not in response.text
 

@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-seo-files.js && vite build && node scripts/prerender.js",
+    "build": "node scripts/generate-seo-files.js && node scripts/generate-chat-knowledge.js && vite build && node scripts/prerender.js",
     "pretest": "npm run build",
     "test": "node --test",
     "preview": "vite preview",
     "seo": "node scripts/generate-seo-files.js",
-    "indexnow": "node scripts/indexnow.js"
+    "indexnow": "node scripts/indexnow.js",
+    "knowledge": "node scripts/generate-chat-knowledge.js"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

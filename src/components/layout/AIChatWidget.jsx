@@ -15,14 +15,15 @@ import { Link } from "react-router-dom";
 import { apiUrl } from "../../lib/api.js";
 
 const WHATSAPP_URL = "https://wa.me/923462641229";
-const WELCOME = "Hello! Welcome to QORDIC Technologies. I can help you explore our services, discuss your project requirements, and answer questions about our company.\n\nHow can I help?";
+const WELCOME = "Hello, and welcome to QORDIC Technologies. I can tell you about our services, help you work out what your project needs, and explain how to get a quote.\n\nWhat can I help you with today?";
 const SUGGESTIONS = [
-  "What does QORDIC Technologies do?",
   "What services do you offer?",
-  "Do you develop custom software?",
-  "Can you build mobile applications?",
-  "What is your development process?",
-  "How can I start a project with you?",
+  "How much does a website cost?",
+  "Can you build a mobile app for my business?",
+  "Can you build an AI chatbot for WhatsApp?",
+  "How does a project with QORDIC work?",
+  "Do you work with international clients?",
+  "How do I get a quote?",
 ];
 const INITIAL_SUGGESTION_COUNT = 4;
 
@@ -46,16 +47,25 @@ function createConversationId() {
 }
 
 function MessageText({ text }) {
-  const parts = text.split(/(https?:\/\/[^\s)]+)/g);
-  return parts.map((part, index) =>
-    /^https?:\/\//.test(part) ? (
-      <a key={`${part}-${index}`} href={part} target="_blank" rel="noopener noreferrer">
-        {part}
-      </a>
-    ) : (
-      <span key={index}>{part}</span>
-    ),
-  );
+  // Strip Markdown emphasis the model may still produce, then turn URLs into links.
+  const clean = text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "");
+  const parts = clean.split(/(https?:\/\/[^\s)<>]+)/g);
+  return parts.flatMap((part, index) => {
+    if (!/^https?:\/\//.test(part)) return [<span key={index}>{part}</span>];
+    // Keep sentence punctuation that follows a URL outside the link.
+    const [, url, trailing] = part.match(/^(.*?)([.,;:!?'"]*)$/);
+    const isInternal = url.startsWith("https://qordictech.com");
+    return [
+      <a
+        key={`${url}-${index}`}
+        href={url}
+        {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+      >
+        {url.replace(/^https:\/\/(www\.)?/, "")}
+      </a>,
+      trailing ? <span key={`${index}-t`}>{trailing}</span> : null,
+    ];
+  });
 }
 
 export function AIChatWidget() {
