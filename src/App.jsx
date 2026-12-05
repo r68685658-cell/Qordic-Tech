@@ -20,6 +20,7 @@ const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage.jsx"));
 const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
 const ServiceLandingPage = lazy(() => import("./pages/ServiceLandingPage.jsx"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage.jsx"));
+const MarketLandingPage = lazy(() => import("./pages/MarketLandingPage.jsx"));
 const AdminAIPage = lazy(() => import("./pages/AdminAIPage.jsx"));
 const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage.jsx"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage.jsx"));
@@ -102,6 +103,7 @@ export function AppRoutes() {
             let content;
             if (page.kind === "service") content = <ServiceLandingPage slug={page.slug} />;
             else if (page.kind === "post") content = <BlogPostPage slug={page.slug} />;
+            else if (page.kind === "market") content = <MarketLandingPage slug={page.slug} />;
             else {
               const Page = routeComponents[page.path];
               content = <Page />;

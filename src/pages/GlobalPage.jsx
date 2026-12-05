@@ -11,6 +11,7 @@ import {
   globalPageHero,
   globalSections,
 } from "../data/global.js";
+import { marketPagePath, marketPages } from "../data/market-pages.js";
 
 export default function GlobalPage() {
   return (
@@ -24,7 +25,26 @@ export default function GlobalPage() {
           <FeatureGrid items={globalBenefits} columns={3} />
         </Container>
       </Section>
-      <Section as="section" className="bg-surface/55">
+      <Section as="section" id="markets" className="bg-surface/55">
+        <Container>
+          <SectionHeading
+            eyebrow="Markets we serve"
+            title="Software development for clients in your region."
+            description="See working hours, data requirements and the services most requested in each market."
+          />
+          <FeatureGrid
+            columns={3}
+            linked
+            items={marketPages.map((market) => ({
+              icon: "globe",
+              title: market.navLabel,
+              description: market.description,
+              link: { label: `Clients in ${market.navLabel}`, to: marketPagePath(market.slug) },
+            }))}
+          />
+        </Container>
+      </Section>
+      <Section as="section">
         <Container>
           <SectionHeading
             {...globalSections.coverage}

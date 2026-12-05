@@ -2,146 +2,176 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://qordictech.com/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://qordictech.com/assets/brand/qordic-mark.png</image:loc><image:title>Qordic Technologies logo</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://qordictech.com/solutions</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://qordictech.com/process</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://qordictech.com/global</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://qordictech.com/about</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://qordictech.com/blog</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://qordictech.com/faq</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://qordictech.com/contact</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://qordictech.com/start-project</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://qordictech.com/privacy</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://qordictech.com/terms</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://qordictech.com/services/custom-software-development</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/custom-software.jpg</image:loc><image:title>Developer workspace with code displayed on a computer.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/website-development</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/websites-portals.jpg</image:loc><image:title>Laptop workspace for web design and online services.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/mobile-app-development</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/mobile-applications.jpg</image:loc><image:title>Smartphone representing mobile product experiences.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/ai-chatbot-development</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/ai-chatbots.jpg</image:loc><image:title>Abstract digital intelligence visualization.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/real-estate-software</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/real-estate-solutions.webp</image:loc><image:title>Contemporary residential property with premium open-plan architecture.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/bpo-outsourcing-services</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/business-support.jpg</image:loc><image:title>Colleagues collaborating on operational work.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/software-maintenance-support</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/ongoing-support.jpg</image:loc><image:title>Digital devices used for ongoing service and support.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/graphic-design</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/graphic-design.webp</image:loc><image:title>Graphic design workspace with typography, interface layouts and creative tools.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/seo-services</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/seo-analytics.webp</image:loc><image:title>Analytics dashboard with website traffic graphs and performance metrics.</image:title></image:image>
   </url>
   <url>
     <loc>https://qordictech.com/services/video-editing</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/video-editing.webp</image:loc><image:title>Professional video editing timeline displayed on a workstation monitor.</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://qordictech.com/global/usa</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qordictech.com/global/uk</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qordictech.com/global/europe</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qordictech.com/global/uae</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qordictech.com/global/saudi-arabia</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://qordictech.com/blog/custom-software-development-cost</loc>
@@ -170,5 +200,19 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image><image:loc>https://qordictech.com/assets/services/websites-portals.jpg</image:loc><image:title>Laptop workspace for web design and online services.</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://qordictech.com/blog/offshore-software-development-guide</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://qordictech.com/assets/services/business-support.jpg</image:loc><image:title>Colleagues collaborating on a remote software project.</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://qordictech.com/blog/arabic-english-website-uae-saudi-arabia</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://qordictech.com/assets/services/websites-portals.jpg</image:loc><image:title>Laptop showing a bilingual business website layout.</image:title></image:image>
   </url>
 </urlset>

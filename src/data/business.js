@@ -5,7 +5,7 @@ export const businessInfo = {
   description:
     "Qordic Technologies (Qordic Tech) is an early-stage online technology startup offering custom software, websites and portals, mobile applications, AI chatbots, real-estate software, BPO support, graphic design, SEO, video editing and ongoing software support.",
   metaDescription:
-    "Qordic Tech (Qordic Technologies) is a software development company in Pakistan building custom software, websites, mobile apps and AI chatbots for businesses worldwide.",
+    "Qordic Technologies (Qordic Tech) builds custom software, websites, mobile apps and AI chatbots for businesses in the US, UK, Europe, UAE and Saudi Arabia.",
   audience:
     "Its services are intended for businesses looking for digital products or support with defined workflows.",
   // Same number as the Google Business Profile, keep both identical (NAP consistency).
@@ -15,6 +15,27 @@ export const businessInfo = {
   country: "PK",
   countryName: "Pakistan",
   languages: ["English", "Urdu"],
+  // Markets the company actively targets. Used for schema.org "areaServed" so search
+  // engines see international relevance, not only Pakistan.
+  targetMarkets: [
+    "United States",
+    "United Kingdom",
+    "United Arab Emirates",
+    "Saudi Arabia",
+    "Germany",
+    "Netherlands",
+    "Ireland",
+    "Canada",
+    "Australia",
+    "Pakistan",
+  ],
+  get areaServedSchema() {
+    return [
+      ...this.targetMarkets.map((name) => ({ "@type": "Country", name })),
+      { "@type": "Place", name: "Europe" },
+      { "@type": "Place", name: "Worldwide" },
+    ];
+  },
   // Social links shown in the footer / contact areas.
   // `isProfile: true` entries are also published as schema.org "sameAs" (a strong
   // brand signal for Google's Knowledge Panel). Only real profile pages belong there.

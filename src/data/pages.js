@@ -1,10 +1,11 @@
 import { businessInfo } from "./business.js";
 import { blogPostPath, blogPosts } from "./blog-posts.js";
+import { marketPagePath, marketPages } from "./market-pages.js";
 import { servicePagePath, servicePages } from "./service-pages.js";
 
 export const siteUrl = "https://qordictech.com";
 // Bump when site-wide content changes; used as <lastmod> for static pages in the sitemap.
-export const siteLastModified = "2026-12-04";
+export const siteLastModified = "2026-12-05";
 
 export const organizationSchema = {
   "@context": "https://schema.org",
@@ -45,10 +46,8 @@ export const organizationSchema = {
     "@type": "PostalAddress",
     addressCountry: businessInfo.country,
   },
-  areaServed: [
-    { "@type": "Country", name: businessInfo.countryName },
-    { "@type": "Place", name: "Worldwide" },
-  ],
+  areaServed: businessInfo.areaServedSchema,
+  slogan: "Software that fits how you work",
   knowsAbout: businessInfo.knowsAbout,
   ...(businessInfo.socialProfiles.length
     ? { sameAs: businessInfo.socialProfiles }
@@ -68,12 +67,13 @@ export const websiteSchema = {
 
 const servicesCrumb = { name: "Services", path: "/services" };
 const blogCrumb = { name: "Blog", path: "/blog" };
+const globalCrumb = { name: "Global", path: "/global" };
 
 const corePages = [
   {
     path: "/",
     label: "Home",
-    title: "Qordic Tech | Software Development Company in Pakistan",
+    title: "Qordic Technologies (Qordic Tech) | Software Development Company",
     description: businessInfo.metaDescription,
     changefreq: "weekly",
     priority: "1.0",
@@ -105,9 +105,9 @@ const corePages = [
   {
     path: "/global",
     label: "Global",
-    title: "Remote Software Development for Global Clients | Qordic Tech",
+    title: "Offshore Software Development for US, UK, EU & Gulf | Qordic Tech",
     description:
-      "Work with Qordic Tech from anywhere: remote, timezone-aware software development and support arranged around your team's operating hours.",
+      "Remote, timezone-aware software development from Qordic Technologies for clients in the United States, United Kingdom, Europe, UAE and Saudi Arabia.",
     priority: "0.6",
   },
   {
@@ -115,7 +115,7 @@ const corePages = [
     label: "About",
     title: "About Qordic Technologies (Qordic Tech)",
     description:
-      "About Qordic Technologies (Qordic Tech): a technology startup from Pakistan offering software, web, mobile, AI, real-estate, BPO, design, SEO and video services.",
+      "About Qordic Technologies (Qordic Tech): a software company serving clients in the US, UK, Europe and the Gulf with software, web, mobile, AI, design and SEO services.",
     priority: "0.8",
   },
   {
@@ -207,7 +207,28 @@ const blogPostPages = blogPosts.map((post) => ({
   priority: "0.7",
 }));
 
-export const pages = [...corePages, ...serviceLandingPages, ...blogPostPages];
+const marketLandingPages = marketPages.map((market) => ({
+  path: marketPagePath(market.slug),
+  label: market.navLabel,
+  title: market.title,
+  description: market.description,
+  kind: "market",
+  slug: market.slug,
+  breadcrumbs: [globalCrumb],
+  priority: "0.8",
+}));
+
+export const pages = [
+  ...corePages,
+  ...serviceLandingPages,
+  ...marketLandingPages,
+  ...blogPostPages,
+];
+
+export const marketLinks = marketPages.map((market) => ({
+  label: market.navLabel,
+  to: marketPagePath(market.slug),
+}));
 
 export const navigationLinks = [
   { path: "/", label: "Home" },
@@ -227,6 +248,10 @@ export const exploreLinks = [
   { label: "Solutions", to: "/solutions" },
   { label: "Our Process", to: "/process" },
   { label: "Global Delivery", to: "/global" },
+  ...marketPages.map((market) => ({
+    label: `Clients in ${market.navLabel}`,
+    to: marketPagePath(market.slug),
+  })),
   { label: "Blog", to: "/blog" },
   { label: "FAQ", to: "/faq" },
 ];

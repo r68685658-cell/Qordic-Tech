@@ -66,10 +66,7 @@ export default function ServiceLandingPage({ slug }) {
     ...(details?.image ? { image: `${siteUrl}${details.image}` } : {}),
     provider: { "@id": `${siteUrl}/#organization` },
     brand: { "@id": `${siteUrl}/#organization` },
-    areaServed: [
-      { "@type": "Country", name: businessInfo.countryName },
-      { "@type": "Place", name: "Worldwide" },
-    ],
+    areaServed: businessInfo.areaServedSchema,
     availableChannel: {
       "@type": "ServiceChannel",
       serviceUrl: `${siteUrl}/contact`,

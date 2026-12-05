@@ -1,5 +1,5 @@
 export const homePageHero = {
-  eyebrow: "Software house · Pakistan · Working worldwide",
+  eyebrow: "Software house · Serving US, UK, Europe & the Gulf",
   title: "QORDIC",
   accent: "Technologies",
   taglines: [

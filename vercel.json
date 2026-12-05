@@ -72,6 +72,10 @@
           "destination": "/blog/:slug/index.html"
         },
         {
+          "source": "/global/:slug",
+          "destination": "/global/:slug/index.html"
+        },
+        {
           "source": "/admin/ai",
           "destination": "/index.html"
         }
@@ -351,6 +355,11 @@
     {
       "source": "/blog/:slug/",
       "destination": "/blog/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/global/:slug/",
+      "destination": "/global/:slug",
       "permanent": true
     },
     {

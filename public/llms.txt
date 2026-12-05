@@ -3,7 +3,7 @@
 > Qordic Technologies (Qordic Tech) is an early-stage online technology startup offering custom software, websites and portals, mobile applications, AI chatbots, real-estate software, BPO support, graphic design, SEO, video editing and ongoing software support.
 
 - Website: https://qordictech.com/
-- Based in: Pakistan; serves clients worldwide (remote delivery)
+- Based in: Pakistan; serves clients in the United States, United Kingdom, Europe, UAE and Saudi Arabia (remote delivery)
 - Phone / WhatsApp: +92 346 2641229
 - Contact: https://qordictech.com/contact
 - Start a project: https://qordictech.com/start-project
@@ -25,6 +25,14 @@ Qordic Technologies is also known as "Qordic Tech" and "Qordic". Pricing is quot
 - [SEO Services](https://qordictech.com/services/seo-services): SEO services by Qordic Technologies: technical SEO audits, on-page optimisation, keyword research, local SEO and content planning to grow organic traffic.
 - [Video Editing](https://qordictech.com/services/video-editing): Video editing by Qordic Technologies: promotional videos, YouTube edits, reels and shorts, business presentations and product videos edited for each platform.
 
+## Markets served
+
+- [United States](https://qordictech.com/global/usa): Offshore software, web, mobile app and AI chatbot development for US businesses, with agreed overlap hours for Eastern and Pacific time zones. Qordic Technologies.
+- [United Kingdom](https://qordictech.com/global/uk): Custom software, website, mobile app and AI chatbot development for UK businesses, with a full afternoon of overlap with UK hours and GDPR-aware delivery.
+- [Europe](https://qordictech.com/global/europe): Custom software, web, mobile and AI development for companies in Germany, the Netherlands, Ireland and across Europe, with GDPR-aware delivery and EU hosting.
+- [United Arab Emirates](https://qordictech.com/global/uae): Custom software, bilingual Arabic-English websites, mobile apps, real estate software and WhatsApp AI chatbots for businesses in Dubai, Abu Dhabi and across the UAE.
+- [Saudi Arabia](https://qordictech.com/global/saudi-arabia): Custom software, Arabic-English websites, mobile apps and AI chatbots for businesses in Riyadh, Jeddah and across Saudi Arabia, with Sunday-to-Thursday support.
+
 ## Company
 
 - [About](https://qordictech.com/about): Who Qordic Technologies is and what it offers.
@@ -39,3 +47,5 @@ Qordic Technologies is also known as "Qordic Tech" and "Qordic". Pricing is quot
 - [Custom Software vs Off-the-Shelf Software: Which Is Right for Your Business?](https://qordictech.com/blog/custom-software-vs-off-the-shelf): Custom software or an off-the-shelf product? Compare cost, speed, flexibility, ownership and scalability, with a simple checklist to decide which fits your business.
 - [AI Chatbots for Business: Use Cases, Limits and How to Plan One](https://qordictech.com/blog/ai-chatbot-for-business-guide): A practical guide to AI chatbots for business: the best use cases, real limitations, what data you need and a step-by-step plan for a website or WhatsApp chatbot.
 - [How to Choose a Software Development Company in Pakistan: A 10-Point Checklist](https://qordictech.com/blog/how-to-choose-software-development-company-pakistan): Hiring a software house in Pakistan? Use this 10-point checklist to compare companies on scope, communication, code ownership, security, pricing and support.
+- [Offshore Software Development: A Practical Guide for US, UK and European Businesses](https://qordictech.com/blog/offshore-software-development-guide): Thinking about offshore software development? How it works, engagement models, time zones, contracts, IP and the risks to manage, for US, UK and European businesses.
+- [Bilingual Arabic-English Websites for UAE and Saudi Businesses: What to Plan](https://qordictech.com/blog/arabic-english-website-uae-saudi-arabia): Planning a bilingual Arabic-English website in the UAE or Saudi Arabia? RTL design, translation, Arabic SEO, WhatsApp, local payments and data hosting explained.

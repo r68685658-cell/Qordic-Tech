@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { blogPostPath, blogPosts } from "../src/data/blog-posts.js";
 import { businessInfo } from "../src/data/business.js";
+import { marketPagePath, marketPages } from "../src/data/market-pages.js";
 import { pages, siteLastModified, siteUrl } from "../src/data/pages.js";
 import { servicePagePath, servicePages } from "../src/data/service-pages.js";
 import { serviceDetails } from "../src/data/services.js";
@@ -67,7 +68,7 @@ const llms = `# ${businessInfo.name} (${businessInfo.alternateName})
 > ${businessInfo.description}
 
 - Website: ${siteUrl}/
-- Based in: ${businessInfo.countryName}; serves clients worldwide (remote delivery)
+- Based in: ${businessInfo.countryName}; serves clients in the United States, United Kingdom, Europe, UAE and Saudi Arabia (remote delivery)
 - Phone / WhatsApp: ${businessInfo.telephoneDisplay}
 - Contact: ${siteUrl}/contact
 - Start a project: ${siteUrl}/start-project
@@ -79,6 +80,12 @@ ${businessInfo.name} is also known as "${businessInfo.alternateName}" and "Qordi
 
 ${servicePages
   .map((service) => `- [${service.navLabel}](${siteUrl}${servicePagePath(service.slug)}): ${service.description}`)
+  .join("\n")}
+
+## Markets served
+
+${marketPages
+  .map((market) => `- [${market.market}](${siteUrl}${marketPagePath(market.slug)}): ${market.description}`)
   .join("\n")}
 
 ## Company
