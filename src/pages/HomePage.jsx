@@ -1,3 +1,5 @@
+import { ScrambleText } from "../components/sections/shared/ScrambleText.jsx";
+import { SplitWords } from "../components/sections/shared/SplitWords.jsx";
 import { ConnectSection } from "../components/sections/shared/ConnectSection.jsx";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -8,6 +10,7 @@ import { Marquee } from "../components/sections/shared/Marquee.jsx";
 import { PageHero } from "../components/sections/shared/PageHero.jsx";
 import { Reveal } from "../components/sections/shared/Reveal.jsx";
 import { WorkflowPreview } from "../components/sections/home/WorkflowPreview.jsx";
+import { ServiceOrbit } from "../components/sections/home/ServiceOrbit.jsx";
 import {
   ConceptExperiences,
   PremiumProjectCTA,
@@ -59,6 +62,18 @@ export default function HomePage() {
               <Button to="/contact">Contact Qordic Tech</Button>
             </div>
           </div>
+        </Container>
+      </Section>
+
+      <Section className="orbit-section" id="service-orbit">
+        <Container>
+          <SectionTitle
+            eyebrow="Our universe"
+            title="Everything we build, in one orbit"
+            description="Spin through what we build. Drag the ring, scroll past it, or pick a card to open that service."
+            center
+          />
+          <ServiceOrbit />
         </Container>
       </Section>
 
@@ -265,12 +280,12 @@ function SectionTitle({ eyebrow, title, description, sectionAction, center = fal
     <Reveal className={`mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between ${center ? "mx-auto text-center" : ""}`}>
       <div className={center ? "mx-auto max-w-3xl" : "max-w-3xl"}>
         <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-violet-strong">
-          {eyebrow}
+          <ScrambleText text={eyebrow} />
         </p>
         <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
-          {title}
+          <SplitWords text={title} />
         </h2>
-        {description && <p className="mt-4 max-w-prose text-base leading-relaxed text-muted">{description}</p>}
+        {description && <p className={`mt-4 max-w-prose text-base leading-relaxed text-muted ${center ? "mx-auto" : ""}`}>{description}</p>}
       </div>
       {sectionAction && (
         <Link

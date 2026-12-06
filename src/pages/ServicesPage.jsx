@@ -1,3 +1,5 @@
+import { ScrambleText } from "../components/sections/shared/ScrambleText.jsx";
+import { SplitWords } from "../components/sections/shared/SplitWords.jsx";
 import { CTASection } from "../components/sections/shared/CTASection.jsx";
 import { FeatureGrid } from "../components/sections/shared/FeatureGrid.jsx";
 import { PageHero } from "../components/sections/shared/PageHero.jsx";
@@ -63,10 +65,10 @@ function SectionHeading({ eyebrow, title, description }) {
   return (
     <div className="mb-8 max-w-3xl md:mb-10">
       <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-violet-strong">
-        {eyebrow}
+        <ScrambleText text={eyebrow} />
       </p>
       <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
-        {title}
+        <SplitWords text={title} />
       </h2>
       <p className="mt-4 max-w-prose text-muted">{description}</p>
     </div>

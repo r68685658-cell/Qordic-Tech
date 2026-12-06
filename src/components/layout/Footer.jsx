@@ -4,6 +4,7 @@ import { companyLinks, exploreLinks, footerServiceLinks } from "../../data/pages
 import { Container } from "../ui/Container.jsx";
 import { useTheme } from "./ThemeProvider.jsx";
 import { FooterLinkGroup } from "./FooterLinkGroup.jsx";
+import { FooterWordmark } from "./FooterWordmark.jsx";
 import { SocialLinks } from "./SocialLinks.jsx";
 
 export function Footer() {
@@ -56,7 +57,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <FooterWordmark />
+
+        <div className="flex flex-col gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Qordic Technologies. All rights reserved.</p>
           <div className="flex items-center justify-between gap-4">
             <p>Built around your business.</p>

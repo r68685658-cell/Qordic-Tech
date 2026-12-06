@@ -161,9 +161,9 @@ function PageTransition({ children }) {
   return (
     <motion.div
       className="route-page-transition"
-      initial={reduceMotion || isFirstRender ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}
+      initial={reduceMotion || isFirstRender ? false : { opacity: 0, y: 36, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
