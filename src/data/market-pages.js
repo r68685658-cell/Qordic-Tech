@@ -12,7 +12,7 @@ export const marketPages = [
     shortName: "the US",
     navLabel: "United States",
     areaServed: [{ "@type": "Country", name: "United States" }],
-    title: "Software Development Company for US Businesses | Qordic Tech",
+    title: "Software Development Company for US Businesses | Qordic Technologies",
     description:
       "Offshore software, web, mobile app and AI chatbot development for US businesses, with agreed overlap hours for Eastern and Pacific time zones. Qordic Technologies.",
     eyebrow: "For companies in the United States",
@@ -62,7 +62,7 @@ export const marketPages = [
     shortName: "the UK",
     navLabel: "United Kingdom",
     areaServed: [{ "@type": "Country", name: "United Kingdom" }],
-    title: "Software Development Company for UK Businesses | Qordic Tech",
+    title: "Software Development Company for UK Businesses | Qordic Technologies",
     description:
       "Custom software, website, mobile app and AI chatbot development for UK businesses, with a full afternoon of overlap with UK hours and GDPR-aware delivery.",
     eyebrow: "For companies in the United Kingdom",
@@ -118,7 +118,7 @@ export const marketPages = [
       { "@type": "Country", name: "France" },
       { "@type": "Country", name: "Sweden" },
     ],
-    title: "Software Development for European Companies | Qordic Tech",
+    title: "Software Development for European Companies | Qordic Technologies",
     description:
       "Custom software, web, mobile and AI development for companies in Germany, the Netherlands, Ireland and across Europe, with GDPR-aware delivery and EU hosting.",
     eyebrow: "For companies across Europe",
@@ -172,7 +172,7 @@ export const marketPages = [
       { "@type": "City", name: "Dubai" },
       { "@type": "City", name: "Abu Dhabi" },
     ],
-    title: "Software & App Development for Dubai & UAE | Qordic Tech",
+    title: "Software & App Development for Dubai & UAE | Qordic Technologies",
     description:
       "Custom software, bilingual Arabic-English websites, mobile apps, real estate software and WhatsApp AI chatbots for businesses in Dubai, Abu Dhabi and across the UAE.",
     eyebrow: "For businesses in Dubai, Abu Dhabi and the UAE",
@@ -224,7 +224,7 @@ export const marketPages = [
       { "@type": "City", name: "Riyadh" },
       { "@type": "City", name: "Jeddah" },
     ],
-    title: "Software & App Development for Saudi Arabia | Qordic Tech",
+    title: "Software & App Development for Saudi Arabia | Qordic Technologies",
     description:
       "Custom software, Arabic-English websites, mobile apps and AI chatbots for businesses in Riyadh, Jeddah and across Saudi Arabia, with Sunday-to-Thursday support.",
     eyebrow: "For businesses in Riyadh, Jeddah and across KSA",

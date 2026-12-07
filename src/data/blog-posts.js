@@ -6,7 +6,7 @@ export const blogPosts = [
   {
     slug: "custom-software-development-cost",
     title: "How Much Does Custom Software Development Cost? 9 Factors That Decide the Price",
-    metaTitle: "Custom Software Development Cost: 9 Factors | Qordic Tech",
+    metaTitle: "Custom Software Development Cost: 9 Factors | Qordic Technologies",
     description:
       "What decides the cost of custom software? A practical guide to the 9 factors behind software development pricing and how to get an accurate quote.",
     excerpt:
@@ -61,7 +61,7 @@ export const blogPosts = [
   {
     slug: "custom-software-vs-off-the-shelf",
     title: "Custom Software vs Off-the-Shelf Software: Which Is Right for Your Business?",
-    metaTitle: "Custom Software vs Off-the-Shelf: How to Choose | Qordic Tech",
+    metaTitle: "Custom Software vs Off-the-Shelf: How to Choose | Qordic Technologies",
     description:
       "Custom software or an off-the-shelf product? Compare cost, speed, flexibility, ownership and scalability, with a simple checklist to decide which fits your business.",
     excerpt:
@@ -126,7 +126,7 @@ export const blogPosts = [
   {
     slug: "ai-chatbot-for-business-guide",
     title: "AI Chatbots for Business: Use Cases, Limits and How to Plan One",
-    metaTitle: "AI Chatbot for Business: Use Cases & Planning Guide | Qordic Tech",
+    metaTitle: "AI Chatbot for Business: Use Cases & Planning Guide | Qordic Technologies",
     description:
       "A practical guide to AI chatbots for business: the best use cases, real limitations, what data you need and a step-by-step plan for a website or WhatsApp chatbot.",
     excerpt:
@@ -185,7 +185,7 @@ export const blogPosts = [
   {
     slug: "how-to-choose-software-development-company-pakistan",
     title: "How to Choose a Software Development Company in Pakistan: A 10-Point Checklist",
-    metaTitle: "How to Choose a Software Company in Pakistan | Qordic Tech",
+    metaTitle: "How to Choose a Software Company in Pakistan | Qordic Technologies",
     description:
       "Hiring a software house in Pakistan? Use this 10-point checklist to compare companies on scope, communication, code ownership, security, pricing and support.",
     excerpt:
@@ -241,7 +241,7 @@ export const blogPosts = [
   {
     slug: "offshore-software-development-guide",
     title: "Offshore Software Development: A Practical Guide for US, UK and European Businesses",
-    metaTitle: "Offshore Software Development Guide for US, UK & EU | Qordic Tech",
+    metaTitle: "Offshore Software Development Guide for US, UK & EU | Qordic Technologies",
     description:
       "Thinking about offshore software development? How it works, engagement models, time zones, contracts, IP and the risks to manage, for US, UK and European businesses.",
     excerpt:
@@ -317,7 +317,7 @@ export const blogPosts = [
   {
     slug: "arabic-english-website-uae-saudi-arabia",
     title: "Bilingual Arabic-English Websites for UAE and Saudi Businesses: What to Plan",
-    metaTitle: "Arabic-English Website Guide for UAE & Saudi Arabia | Qordic Tech",
+    metaTitle: "Arabic-English Website Guide for UAE & Saudi Arabia | Qordic Technologies",
     description:
       "Planning a bilingual Arabic-English website in the UAE or Saudi Arabia? RTL design, translation, Arabic SEO, WhatsApp, local payments and data hosting explained.",
     excerpt:

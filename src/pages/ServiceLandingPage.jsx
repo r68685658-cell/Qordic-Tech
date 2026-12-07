@@ -121,7 +121,7 @@ export default function ServiceLandingPage({ slug }) {
               <SectionHeading
                 eyebrow="Overview"
                 id="overview-title"
-                title={`${service.navLabel} at Qordic Tech`}
+                title={`${service.navLabel} at Qordic Technologies`}
               />
               {service.overview.map((paragraph) => (
                 <p className="mt-4 max-w-prose leading-relaxed text-muted" key={paragraph.slice(0, 32)}>

@@ -36,7 +36,7 @@ export const servicePages = [
     need: "Custom Software",
     navLabel: "Custom Software Development",
     serviceType: "Custom software development",
-    title: "Custom Software Development Company in Pakistan | Qordic Tech",
+    title: "Custom Software Development Company in Pakistan | Qordic Technologies",
     description:
       "Custom software development by Qordic Tech: web applications, internal tools, workflow automation and system integrations built around your business process.",
     eyebrow: "Custom software development",
@@ -76,7 +76,7 @@ export const servicePages = [
     need: "Websites and Portals",
     navLabel: "Website Development",
     serviceType: "Website and web portal development",
-    title: "Website Development & Web Portals | Qordic Tech",
+    title: "Website Development & Web Portals | Qordic Technologies",
     description:
       "Responsive business websites, landing pages and customer portals by Qordic Technologies, planned for clear content, fast loading and search visibility.",
     eyebrow: "Website development",
@@ -116,7 +116,7 @@ export const servicePages = [
     need: "Mobile Applications",
     navLabel: "Mobile App Development",
     serviceType: "Mobile app development",
-    title: "Mobile App Development for Android & iOS | Qordic Tech",
+    title: "Mobile App Development for Android & iOS | Qordic Technologies",
     description:
       "Mobile app development by Qordic Technologies: customer and staff apps for Android and iOS, planned around real user journeys and connected to your systems.",
     eyebrow: "Mobile app development",
@@ -156,7 +156,7 @@ export const servicePages = [
     need: "AI Chatbots",
     navLabel: "AI Chatbot Development",
     serviceType: "AI chatbot development",
-    title: "AI Chatbot Development for Businesses | Qordic Tech",
+    title: "AI Chatbot Development for Businesses | Qordic Technologies",
     description:
       "AI chatbot development by Qordic Technologies for websites and WhatsApp: answer customer questions, qualify leads and support teams with clear limits and human handoff.",
     eyebrow: "AI chatbot development",
@@ -196,7 +196,7 @@ export const servicePages = [
     need: "Real Estate Software",
     navLabel: "Real Estate Software",
     serviceType: "Real estate software development",
-    title: "Real Estate Software Development | CRM & Property Portals",
+    title: "Real Estate Software: CRM & Property Portals | Qordic Technologies",
     description:
       "Real estate software by Qordic Tech: property listings, lead and customer CRM, booking, installment and document tracking for agencies, builders and developers.",
     eyebrow: "Real estate software",
@@ -236,7 +236,7 @@ export const servicePages = [
     need: "Outsourcing and BPO Support",
     navLabel: "BPO & Outsourcing",
     serviceType: "Business process outsourcing",
-    title: "BPO & Outsourcing Services from Pakistan | Qordic Tech",
+    title: "BPO & Outsourcing Services from Pakistan | Qordic Technologies",
     description:
       "Outsourcing and BPO support from Qordic Technologies: back-office tasks, data entry, customer support and admin work with clear scope, coverage and handoffs.",
     eyebrow: "Outsourcing & BPO support",
@@ -276,7 +276,7 @@ export const servicePages = [
     need: "Ongoing Support",
     navLabel: "Maintenance & Support",
     serviceType: "Software maintenance and support",
-    title: "Software Maintenance & Website Support Services | Qordic Tech",
+    title: "Software Maintenance & Website Support Services | Qordic Technologies",
     description:
       "Software and website maintenance by Qordic Technologies: bug fixes, updates, monitoring, security patches and planned improvements after launch.",
     eyebrow: "Maintenance & ongoing support",
@@ -316,7 +316,7 @@ export const servicePages = [
     need: "Graphic Designing",
     navLabel: "Graphic Design",
     serviceType: "Graphic design",
-    title: "Graphic Design & Branding Services | Qordic Tech",
+    title: "Graphic Design & Branding Services | Qordic Technologies",
     description:
       "Graphic design by Qordic Technologies: logos, brand identity, social media posts, marketing materials and UI visuals designed for your audience.",
     eyebrow: "Graphic design services",
@@ -356,7 +356,7 @@ export const servicePages = [
     need: "Search Engine Optimization",
     navLabel: "SEO Services",
     serviceType: "Search engine optimization",
-    title: "SEO Services: Technical, On-Page & Local SEO | Qordic Tech",
+    title: "SEO Services: Technical, On-Page & Local SEO | Qordic Technologies",
     description:
       "SEO services by Qordic Technologies: technical SEO audits, on-page optimisation, keyword research, local SEO and content planning to grow organic traffic.",
     eyebrow: "Search engine optimization",
@@ -396,7 +396,7 @@ export const servicePages = [
     need: "Video Editing",
     navLabel: "Video Editing",
     serviceType: "Video editing",
-    title: "Video Editing Services for Business | Qordic Tech",
+    title: "Video Editing Services for Business | Qordic Technologies",
     description:
       "Video editing by Qordic Technologies: promotional videos, YouTube edits, reels and shorts, business presentations and product videos edited for each platform.",
     eyebrow: "Video editing services",

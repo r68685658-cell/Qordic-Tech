@@ -83,7 +83,7 @@ const corePages = [
   {
     path: "/services",
     label: "Services",
-    title: "Software Development & Digital Services | Qordic Tech",
+    title: "Software Development & Digital Services | Qordic Technologies",
     description:
       "Custom software, website and mobile app development, AI chatbots, real estate software, BPO, SEO, graphic design and video editing services by Qordic Technologies.",
     priority: "0.9",
@@ -107,7 +107,7 @@ const corePages = [
   {
     path: "/global",
     label: "Global",
-    title: "Offshore Software Development for US, UK, EU & Gulf | Qordic Tech",
+    title: "Offshore Software Development for US, UK, EU & Gulf | Qordic Technologies",
     description:
       "Remote, timezone-aware software development from Qordic Technologies for clients in the United States, United Kingdom, Europe, UAE and Saudi Arabia.",
     priority: "0.6",
@@ -123,7 +123,7 @@ const corePages = [
   {
     path: "/blog",
     label: "Blog",
-    title: "Blog: Software, AI & Digital Growth Guides | Qordic Tech",
+    title: "Blog: Software, AI & Digital Growth Guides | Qordic Technologies",
     description:
       "Practical guides from Qordic Technologies on custom software, website and app development, AI chatbots, SEO and choosing the right technology partner.",
     changefreq: "weekly",
@@ -148,7 +148,7 @@ const corePages = [
   {
     path: "/contact",
     label: "Contact",
-    title: "Contact Qordic Tech | Get a Software Project Quote",
+    title: "Contact Qordic Technologies | Get a Software Project Quote",
     description:
       "Contact Qordic Technologies by form or WhatsApp (+92 346 2641229) about custom software, websites, mobile apps, AI chatbots, SEO or business support.",
     priority: "0.8",

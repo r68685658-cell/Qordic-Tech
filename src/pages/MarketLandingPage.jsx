@@ -103,7 +103,7 @@ export default function MarketLandingPage({ slug }) {
           <SectionHeading
             eyebrow="Overview"
             id="market-overview-title"
-            title={`Why companies in ${market.shortName} work with Qordic Tech`}
+            title={`Why companies in ${market.shortName} work with Qordic Technologies`}
           />
           {market.overview.map((paragraph) => (
             <p className="mt-4 max-w-prose leading-relaxed text-muted" key={paragraph.slice(0, 32)}>
