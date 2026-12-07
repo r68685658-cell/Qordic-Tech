@@ -12,7 +12,8 @@ export const organizationSchema = {
   "@type": "Organization",
   "@id": "https://qordictech.com/#organization",
   name: businessInfo.name,
-  alternateName: businessInfo.alternateName,
+  legalName: businessInfo.name,
+  alternateName: [businessInfo.alternateName, "Qordic", "QordicTech", "Qordic Technologies Pakistan"],
   url: businessInfo.website,
   logo: {
     "@type": "ImageObject",
@@ -46,6 +47,7 @@ export const organizationSchema = {
     "@type": "PostalAddress",
     addressCountry: businessInfo.country,
   },
+  foundingLocation: { "@type": "Place", name: businessInfo.countryName },
   areaServed: businessInfo.areaServedSchema,
   slogan: "Software that fits how you work",
   knowsAbout: businessInfo.knowsAbout,
@@ -60,7 +62,7 @@ export const websiteSchema = {
   "@id": "https://qordictech.com/#website",
   url: businessInfo.website,
   name: "Qordic Technologies",
-  alternateName: ["Qordic Tech", "Qordic", "qordictech.com"],
+  alternateName: ["Qordic Tech", "Qordic", "QordicTech", "qordictech", "qordictech.com"],
   inLanguage: "en",
   publisher: { "@id": "https://qordictech.com/#organization" },
 };
@@ -73,7 +75,7 @@ const corePages = [
   {
     path: "/",
     label: "Home",
-    title: "Qordic Technologies (Qordic Tech) | Software Development Company",
+    title: "Qordic Technologies (Qordic Tech) | Software Company in Pakistan",
     description: businessInfo.metaDescription,
     changefreq: "weekly",
     priority: "1.0",

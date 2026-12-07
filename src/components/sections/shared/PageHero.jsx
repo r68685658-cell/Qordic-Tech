@@ -91,12 +91,15 @@ export function PageHero({
           <motion.h1
             id="page-title"
             className="w-full max-w-full text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-ink sm:text-6xl lg:text-7xl"
-            aria-label={splitTitle ? accessibleTitle : undefined}
             initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(8px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
             {splitTitle ? (
+              <>
+              {/* Real, readable heading text for search engines and screen readers;
+                  the per-letter animation below is decorative only. */}
+              <span className="sr-only">{accessibleTitle}</span>
               <span aria-hidden="true">
                 {renderTitlePart(title)}
                 {accent && (
@@ -105,6 +108,7 @@ export function PageHero({
                   </span>
                 )}
               </span>
+              </>
             ) : (
               <>
                 {title}{" "}

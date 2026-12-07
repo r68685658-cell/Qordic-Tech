@@ -3,9 +3,9 @@ export const businessInfo = {
   alternateName: "Qordic Tech",
   website: "https://qordictech.com/",
   description:
-    "Qordic Technologies (Qordic Tech) is an early-stage online technology startup offering custom software, websites and portals, mobile applications, AI chatbots, real-estate software, BPO support, graphic design, SEO, video editing and ongoing software support.",
+    "Qordic Technologies (Qordic Tech) is a software development company in Pakistan offering custom software, websites and portals, mobile applications, AI chatbots, real-estate software, BPO support, graphic design, SEO, video editing and ongoing software support.",
   metaDescription:
-    "Qordic Technologies (Qordic Tech) builds custom software, websites, mobile apps and AI chatbots for businesses in the US, UK, Europe, UAE and Saudi Arabia.",
+    "Qordic Technologies (Qordic Tech) is a software development company in Pakistan building custom software, websites, mobile apps and AI chatbots for clients worldwide.",
   audience:
     "Its services are intended for businesses looking for digital products or support with defined workflows.",
   // Same number as the Google Business Profile, keep both identical (NAP consistency).

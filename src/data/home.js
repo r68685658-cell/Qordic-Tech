@@ -1,5 +1,5 @@
 export const homePageHero = {
-  eyebrow: "Software house · Serving US, UK, Europe & the Gulf",
+  eyebrow: "Software house in Pakistan · Serving US, UK, Europe & the Gulf",
   title: "QORDIC",
   accent: "Technologies",
   taglines: [
@@ -10,7 +10,7 @@ export const homePageHero = {
     { text: "Less admin, more business", before: "Less admin,", accent: "more business" },
   ],
   description:
-    "We design and build custom software, websites, mobile apps and AI chatbots for growing businesses. After launch, we stay on to keep them running.",
+    "Qordic Technologies (Qordic Tech) designs and builds custom software, websites, mobile apps and AI chatbots for growing businesses. After launch, we stay on to keep them running.",
   primaryAction: { label: "Explore Our Services", to: "/services" },
   secondaryAction: { label: "Start a Project", to: "/start-project" },
   note: "Talk directly to the people who will build it, on WhatsApp, email or a call.",

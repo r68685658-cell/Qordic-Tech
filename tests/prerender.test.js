@@ -144,7 +144,7 @@ test("homepage Organization JSON-LD matches visible company content and logo", a
 
   assert.ok(organization);
   assert.equal(organization.name, businessInfo.name);
-  assert.equal(organization.alternateName, businessInfo.alternateName);
+  assert.ok(organization.alternateName.includes(businessInfo.alternateName));
   assert.equal(organization.url, businessInfo.website);
   assert.equal(organization.logo.url, "https://qordictech.com/assets/brand/qordic-mark.png");
   assert.equal(organization.logo.width, 512);
