@@ -14,6 +14,13 @@
   --color-danger: #a51d27;
   --color-accent-text: #174fae;
   --color-accent-hover: #087fae;
+  /* Third theme colour: warm "sunrise" amber for call-to-action buttons.
+     Complements the blue/cyan brand pair; dark navy text keeps 6.6:1+ contrast. */
+  --color-cta: #ff9f43;
+  --color-cta-from: #ffc15e;
+  --color-cta-to: #ff7a3d;
+  --color-cta-ink: #0e1b36;
+  --color-cta-glow: 255 138 61;
   --text-primary: var(--color-ink);
   --text-secondary: var(--color-muted);
   --text-muted: #5b6b80;
@@ -40,6 +47,7 @@
   --color-danger: #ff879e;
   --color-accent-text: #8bdcff;
   --color-accent-hover: #55d5f2;
+  --color-cta-glow: 255 159 67;
   --text-muted: #c1cede;
 }
 
@@ -2073,9 +2081,22 @@ body::before {
   gap: inherit;
 }
 
-.premium-button[class*="bg-brand-gradient"] {
+.premium-button[class*="bg-brand-gradient"],
+.premium-button[class*="bg-cta-gradient"] {
   background-size: 180% 180%;
   box-shadow: 0 8px 26px rgb(57 124 191 / 24%);
+}
+
+.premium-button[class*="bg-cta-gradient"] {
+  box-shadow: 0 8px 24px rgb(var(--color-cta-glow) / 30%), inset 0 1px rgb(255 255 255 / 45%);
+}
+
+.premium-button[class*="bg-cta-gradient"]:hover {
+  box-shadow: 0 14px 34px rgb(var(--color-cta-glow) / 40%), 0 0 24px rgb(var(--color-cta-glow) / 28%), inset 0 1px rgb(255 255 255 / 50%);
+}
+
+.premium-button[class*="bg-cta-gradient"]:active {
+  box-shadow: 0 6px 16px rgb(var(--color-cta-glow) / 30%);
 }
 
 .premium-button:hover {
@@ -5370,7 +5391,8 @@ body::after {
 }
 
 /* Spinning gradient halo behind primary buttons */
-.premium-button[class*="bg-brand-gradient"] {
+.premium-button[class*="bg-brand-gradient"],
+.premium-button[class*="bg-cta-gradient"] {
   animation: brandShift 6s ease-in-out infinite alternate;
 }
 
@@ -5913,6 +5935,7 @@ body::after {
   body::after,
   .scroll-progress,
   .premium-button[class*="bg-brand-gradient"],
+  .premium-button[class*="bg-cta-gradient"],
   .premium-card:hover::after,
   .orbit-card::before,
   .orbit-core-sphere,

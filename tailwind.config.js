@@ -23,6 +23,8 @@ export default {
         "violet-strong": "#174fae",
         coral: "#0891b2",
         amber: "#ffb84d",
+        cta: "var(--color-cta)",
+        "cta-ink": "var(--color-cta-ink)",
       },
       maxWidth: {
         content: "1180px",
@@ -38,6 +40,8 @@ export default {
       },
       backgroundImage: {
         "brand-gradient": "linear-gradient(115deg, #087fae, #2563eb 58%, #1749b5)",
+        "cta-gradient":
+          "linear-gradient(115deg, var(--color-cta-from), var(--color-cta) 55%, var(--color-cta-to))",
       },
     },
   },

@@ -2,9 +2,12 @@ import { Link } from "react-router-dom";
 
 const variants = {
   primary:
-    "border-transparent bg-brand-gradient text-white shadow-card hover:-translate-y-0.5 hover:shadow-lift",
+    "border-transparent bg-cta-gradient text-cta-ink hover:-translate-y-0.5",
   secondary:
     "border-line bg-surface text-ink hover:border-violet hover:bg-surface-soft",
+  // The blue brand gradient, for places where an amber button would compete with nearby CTAs.
+  brand:
+    "border-transparent bg-brand-gradient text-white shadow-card hover:-translate-y-0.5 hover:shadow-lift",
   quiet:
     "border-transparent bg-transparent text-ink hover:bg-surface-soft",
 };
