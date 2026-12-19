@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "6dd4e9fecb",
+    "enabled": true,
+    "label": "New",
+    "message": "Something Big is Coming!",
+    "linkLabel": "",
+    "tone": "brand",
+    "startsAt": "2026-12-19T13:57:00.000Z",
+    "endsAt": "2026-12-19T14:58:00.000Z",
+    "dismissible": true,
+    "updatedAt": "2026-12-19T13:58:10.014Z"
+  }
+]
