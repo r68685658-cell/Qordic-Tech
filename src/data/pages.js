@@ -2,6 +2,7 @@ import { businessInfo } from "./business.js";
 import { blogPostPath, blogPosts } from "./blog-posts.js";
 import { marketPagePath, marketPages } from "./market-pages.js";
 import { servicePagePath, servicePages } from "./service-pages.js";
+import { portfolioPath, portfolioProjects } from "./showcase.js";
 
 export const siteUrl = "https://qordictech.com";
 // Bump when site-wide content changes; used as <lastmod> for static pages in the sitemap.
@@ -27,6 +28,7 @@ export const organizationSchema = {
   image: { "@id": "https://qordictech.com/#logo" },
   description: businessInfo.description,
   telephone: businessInfo.telephone,
+  ...(businessInfo.email ? { email: businessInfo.email } : {}),
   contactPoint: [
     {
       "@type": "ContactPoint",
@@ -70,6 +72,7 @@ export const websiteSchema = {
 const servicesCrumb = { name: "Services", path: "/services" };
 const blogCrumb = { name: "Blog", path: "/blog" };
 const globalCrumb = { name: "Global", path: "/global" };
+const portfolioCrumb = { name: "Portfolio", path: "/portfolio" };
 
 const corePages = [
   {
@@ -150,7 +153,7 @@ const corePages = [
     label: "Contact",
     title: "Contact Qordic Technologies | Get a Software Project Quote",
     description:
-      "Contact Qordic Technologies by form or WhatsApp (+92 346 2641229) about custom software, websites, mobile apps, AI chatbots, SEO or business support.",
+      `Contact Qordic Technologies by form or WhatsApp (${businessInfo.whatsappDisplay}) about custom software, websites, mobile apps, AI chatbots, SEO or business support.`,
     priority: "0.8",
   },
   {
@@ -209,6 +212,36 @@ const blogPostPages = blogPosts.map((post) => ({
   priority: "0.7",
 }));
 
+// The portfolio only exists once at least one project is published in the admin console.
+const hasPortfolio = portfolioProjects.length > 0;
+
+const portfolioPages = hasPortfolio
+  ? [
+      {
+        path: portfolioPath(),
+        label: "Portfolio",
+        title: "Portfolio & Case Studies | Qordic Technologies",
+        description:
+          "Software, website, mobile app and AI projects delivered by Qordic Technologies: the challenge, the solution and the results for each client.",
+        changefreq: "weekly",
+        priority: "0.8",
+      },
+      ...portfolioProjects.map((project) => ({
+        path: portfolioPath(project.slug),
+        label: project.title,
+        title: `${project.title} | Qordic Technologies Portfolio`,
+        description: project.summary,
+        kind: "portfolio",
+        slug: project.slug,
+        breadcrumbs: [portfolioCrumb],
+        image: project.image || undefined,
+        imageAlt: project.imageAlt || project.title,
+        changefreq: "monthly",
+        priority: "0.7",
+      })),
+    ]
+  : [];
+
 const marketLandingPages = marketPages.map((market) => ({
   path: marketPagePath(market.slug),
   label: market.navLabel,
@@ -225,6 +258,7 @@ export const pages = [
   ...serviceLandingPages,
   ...marketLandingPages,
   ...blogPostPages,
+  ...portfolioPages,
 ];
 
 export const marketLinks = marketPages.map((market) => ({
@@ -236,6 +270,7 @@ export const navigationLinks = [
   { path: "/", label: "Home" },
   { path: "/services", label: "Services" },
   { path: "/about", label: "About" },
+  ...(hasPortfolio ? [{ path: "/portfolio", label: "Portfolio" }] : []),
   { path: "/blog", label: "Blog" },
   { path: "/contact", label: "Contact" },
 ];
@@ -254,6 +289,7 @@ export const exploreLinks = [
     label: `Clients in ${market.navLabel}`,
     to: marketPagePath(market.slug),
   })),
+  ...(hasPortfolio ? [{ label: "Portfolio", to: "/portfolio" }] : []),
   { label: "Blog", to: "/blog" },
   { label: "FAQ", to: "/faq" },
 ];

@@ -24,6 +24,9 @@ const MarketLandingPage = lazy(() => import("./pages/MarketLandingPage.jsx"));
 const AdminAIPage = lazy(() => import("./pages/AdminAIPage.jsx"));
 const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage.jsx"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage.jsx"));
+const AdminContentPage = lazy(() => import("./pages/AdminContentPage.jsx"));
+const PortfolioPage = lazy(() => import("./pages/PortfolioPage.jsx"));
+const PortfolioProjectPage = lazy(() => import("./pages/PortfolioProjectPage.jsx"));
 const routeComponents = {
   "/": HomePage,
   "/services": ServicesPage,
@@ -38,6 +41,7 @@ const routeComponents = {
   "/start-project": ProjectInquiryPage,
   "/privacy": PrivacyPolicyPage,
   "/terms": TermsPage,
+  "/portfolio": PortfolioPage,
 };
 
 export default function App() {
@@ -83,6 +87,22 @@ export function AppRoutes() {
             </PageTransition>
           }
         />
+        <Route path="/admin/content" element={<Navigate replace to="/admin/content/blog" />} />
+        <Route
+          path="/admin/content/:section"
+          element={
+            <PageTransition>
+              <PageMeta
+                page={{
+                  title: "Website Content | Qordic Admin",
+                  description: "Private Qordic Technologies content manager.",
+                  noindex: true,
+                }}
+              />
+              <AdminContentPage />
+            </PageTransition>
+          }
+        />
         <Route
           path="/admin/ai"
           element={
@@ -104,6 +124,7 @@ export function AppRoutes() {
             if (page.kind === "service") content = <ServiceLandingPage slug={page.slug} />;
             else if (page.kind === "post") content = <BlogPostPage slug={page.slug} />;
             else if (page.kind === "market") content = <MarketLandingPage slug={page.slug} />;
+            else if (page.kind === "portfolio") content = <PortfolioProjectPage slug={page.slug} />;
             else {
               const Page = routeComponents[page.path];
               content = <Page />;

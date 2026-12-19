@@ -1,3 +1,5 @@
+import faqContent from "../content/faqs.json" with { type: "json" };
+
 export const homePageHero = {
   eyebrow: "Software house in Pakistan · Serving US, UK, Europe & the Gulf",
   title: "QORDIC",
@@ -209,50 +211,8 @@ export const supportedIndustries = [
   { icon: "workflow", title: "Logistics" },
 ];
 
-export const testimonials = [];
 
-export const homeFaqs = [
-  {
-    question: "How is pricing determined?",
-    answer:
-      "It depends on what you need built. A landing page and a multi-user business system are very different jobs. Send us the details and we’ll reply with a written scope and quote, so you can see exactly what you’re paying for.",
-  },
-  {
-    question: "How long will my project take?",
-    answer:
-      "A simple website usually takes weeks; larger systems are delivered in phases. You’ll get a timeline with the scope. The biggest factor is often how quickly feedback comes back.",
-  },
-  {
-    question: "How do you approach security?",
-    answer:
-      "We plan who can access what, how data is stored and what gets tested before launch at the start of the project, not as an afterthought.",
-  },
-  {
-    question: "What support is available after launch?",
-    answer:
-      "Yes. Fixes, updates and improvements after launch can be arranged monthly or as needed.",
-  },
-  {
-    question: "Who owns the code and deliverables?",
-    answer:
-      "It’s written into your contract before work starts, so there are no surprises later. Tell us what you need and we’ll put it in the proposal.",
-  },
-  {
-    question: "How will we communicate?",
-    answer:
-      "Mostly WhatsApp and email, with calls or video meetings for reviews. You’ll have one point of contact who knows your project.",
-  },
-  {
-    question: "Can I request revisions or changes?",
-    answer:
-      "Yes. Revision rounds are agreed in the scope. If your plans change mid-project, we’ll tell you how it affects time and cost before doing the extra work.",
-  },
-  {
-    question: "Can we sign an NDA?",
-    answer:
-      "Yes. Mention it before sharing sensitive details and we’ll sign an NDA first.",
-  },
-];
+export const homeFaqs = faqContent.home;
 
 export const homeLeadForm = {
   title: "Let’s talk about your needs",
@@ -341,12 +301,14 @@ export const homeSections = {
   },
   testimonials: {
     eyebrow: "Client experiences",
-    title: "Let client voices speak for themselves.",
-    description:
-      "Only publish real, approved feedback. Replace each placeholder after receiving permission to share.",
-    notice:
-      "Testimonials can become a rotating slider after approved quotes are supplied.",
+    title: "What clients say about working with us",
+    description: "Feedback shared by the people we have built for.",
     buttonLabel: "Start a conversation",
+  },
+  portfolio: {
+    eyebrow: "Selected work",
+    title: "Projects we have delivered",
+    description: "A look at real projects: the problem, what we built and what changed for the client.",
   },
   faq: {
     eyebrow: "Frequently asked questions",

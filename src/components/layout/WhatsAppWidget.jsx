@@ -1,5 +1,7 @@
+import { businessInfo } from "../../data/business.js";
+
 const WHATSAPP_URL =
-  "https://wa.me/923462641229?text=Hello%20QORDIC%20Technologies%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services";
+  `${businessInfo.whatsappUrl}?text=Hello%20QORDIC%20Technologies%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services`;
 
 export function WhatsAppWidget() {
   return (

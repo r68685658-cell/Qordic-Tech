@@ -12,9 +12,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { businessInfo } from "../../data/business.js";
 import { apiUrl } from "../../lib/api.js";
 
-const WHATSAPP_URL = "https://wa.me/923462641229";
+const WHATSAPP_URL = businessInfo.whatsappUrl;
 const WELCOME = "Hello, and welcome to QORDIC Technologies. I can tell you about our services, help you work out what your project needs, and explain how to get a quote.\n\nWhat can I help you with today?";
 const SUGGESTIONS = [
   "What services do you offer?",

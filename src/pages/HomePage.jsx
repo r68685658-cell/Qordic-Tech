@@ -20,6 +20,8 @@ import {
   VisionTimeline,
   WhyQordic,
 } from "../components/sections/home/PremiumHomeExperience.jsx";
+import { PortfolioGrid } from "../components/sections/showcase/PortfolioCard.jsx";
+import { TestimonialGrid } from "../components/sections/showcase/Testimonials.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Container } from "../components/ui/Container.jsx";
 import { Section } from "../components/ui/Section.jsx";
@@ -35,6 +37,7 @@ import {
   homeWorkflow,
   supportedIndustries,
 } from "../data/home.js";
+import { featuredProjects, portfolioProjects, testimonials } from "../data/showcase.js";
 
 export default function HomePage() {
   return (
@@ -160,12 +163,26 @@ export default function HomePage() {
 
       <Section className="bg-surface/55 phase8-ambient" id="selected-work">
         <Container>
-          <SectionTitle
-            eyebrow="Concept work"
-            title="A look at how we design and build"
-            description="Concept projects that show our approach. Published client case studies will be added here."
-          />
-          <ConceptExperiences />
+          {portfolioProjects.length > 0 ? (
+            <>
+              <SectionTitle
+                {...homeSections.portfolio}
+                sectionAction={{ label: "View all projects", to: "/portfolio" }}
+              />
+              <PortfolioGrid
+                projects={(featuredProjects.length ? featuredProjects : portfolioProjects).slice(0, 3)}
+              />
+            </>
+          ) : (
+            <>
+              <SectionTitle
+                eyebrow="Concept work"
+                title="A look at how we design and build"
+                description="Concept projects that show our approach. Published client case studies will be added here."
+              />
+              <ConceptExperiences />
+            </>
+          )}
         </Container>
       </Section>
 
@@ -249,6 +266,15 @@ export default function HomePage() {
           </div>
         </Container>
       </Section>
+
+      {testimonials.length > 0 && (
+        <Section className="bg-surface/55" id="testimonials">
+          <Container>
+            <SectionTitle {...homeSections.testimonials} center />
+            <TestimonialGrid items={testimonials.slice(0, 6)} />
+          </Container>
+        </Section>
+      )}
 
       <Section id="faq-preview">
         <Container className="max-w-content">

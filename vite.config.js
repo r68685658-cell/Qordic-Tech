@@ -24,6 +24,9 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: apiTarget,
           changeOrigin: true,
+          // Sends X-Forwarded-Host so the API's same-origin check (admin sign-in and
+          // content saves) sees the dev server's host rather than the proxy target.
+          xfwd: true,
         },
         "/health": {
           target: apiTarget,

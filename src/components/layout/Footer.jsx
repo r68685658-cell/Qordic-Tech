@@ -30,8 +30,7 @@ export function Footer() {
               />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-              Qordic Tech (Qordic Technologies) offers software and business
-              support shaped around the way your organization works.
+              {businessInfo.footerTagline}
             </p>
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-ink">Follow us</p>
             <SocialLinks className="mt-3" />
@@ -50,9 +49,19 @@ export function Footer() {
                 Phone: {businessInfo.telephoneDisplay}
               </a>
               <a className="text-muted hover:text-violet-strong" href={businessInfo.whatsappUrl} rel="noopener noreferrer" target="_blank">
-                WhatsApp: {businessInfo.telephoneDisplay}
+                WhatsApp: {businessInfo.whatsappDisplay}
               </a>
-              <p className="text-muted">Based in {businessInfo.countryName}, serving clients worldwide.</p>
+              {businessInfo.email && (
+                <a className="break-all text-muted hover:text-violet-strong" href={`mailto:${businessInfo.email}`}>
+                  Email: {businessInfo.email}
+                </a>
+              )}
+              {businessInfo.address ? (
+                <p className="text-muted">{businessInfo.address}</p>
+              ) : (
+                <p className="text-muted">Based in {businessInfo.countryName}, serving clients worldwide.</p>
+              )}
+              {businessInfo.hours && <p className="text-muted">Hours: {businessInfo.hours}</p>}
             </div>
           </div>
         </div>

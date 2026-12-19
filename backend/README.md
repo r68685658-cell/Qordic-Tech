@@ -81,11 +81,42 @@ submissions record only the form type and timestamp for aggregate reporting;
 form contact details and messages are not copied into that event table.
 
 Important: on Vercel, the current SQLite database is ephemeral under `/tmp`
-and not shared between function instances. Admin sessions, Google tokens, and
+and not shared between function instances. Google tokens and
 inquiry aggregates therefore are not reliable in production until this storage
 is moved to a managed, persistent database and shared rate-limit storage. Do
-not rely on production dashboard sessions or Google connections before that
+not rely on production Google connections before that
 migration.
+
+## Website content console
+
+Signed-in administrators manage website content at `/admin/content`: blog
+articles (with drafts), the announcement bar (with start and end times), FAQs,
+business contact details and social links, testimonials and portfolio case
+studies. The same login also opens `/admin/dashboard` and `/admin/ai`.
+
+Content is stored as JSON in `src/content/`, not in the database. Saving
+validates the content (`backend/app/content.py`) and then:
+
+- **Production (GitHub mode):** commits the file to GitHub through the Contents
+  API. Vercel redeploys automatically, so the change is live in about 1-2
+  minutes, prerendered, in the sitemap and versioned in git history. Set
+  `GITHUB_CONTENT_TOKEN` (fine-grained token, this repository only,
+  "Contents: Read and write"), `GITHUB_CONTENT_REPO` and optionally
+  `GITHUB_CONTENT_BRANCH` in the Vercel backend environment.
+- **Local mode:** without a token (and not on Vercel), saves are written to the
+  files in this working copy. Run the API and `npm run dev`, edit in the
+  console, then commit and push.
+
+Each save sends the version it was loaded from; if the file changed in the
+meantime the save is refused with a conflict rather than overwriting it.
+Uploaded images (JPG, PNG, WebP or GIF, up to 4 MB, checked by file signature)
+are stored under `public/uploads/`. Unpublished blog drafts live in
+`src/content/blog-drafts.json`, which the public site never imports; note that
+anyone who can read the repository can read them.
+
+Admin sessions are signed, expiring cookies verified without the database, so
+they keep working across Vercel instances. Changing `ADMIN_PASSWORD` or
+`ADMIN_SESSION_SECRET` signs every session out.
 
 ## Tests
 

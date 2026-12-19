@@ -33,6 +33,8 @@ from pydantic import BaseModel, Field, field_validator
 from pypdf import PdfReader
 from dotenv import load_dotenv
 
+from .content import build_content_router
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -277,6 +279,14 @@ def verify_token(token: str) -> bool:
 
 
 async def require_admin(request: Request) -> str:
+    # One login for the whole admin area: a valid dashboard session also opens the AI
+    # console. Cookie-authenticated writes must come from this site (CSRF defence).
+    if admin_dashboard_auth_is_configured() and verify_admin_session_token(
+        request.cookies.get(ADMIN_SESSION_COOKIE, "")
+    ):
+        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+            require_same_origin(request)
+        return "admin"
     require_configured_admin()
     header = request.headers.get("authorization", "")
     token = header.removeprefix("Bearer ").strip()
@@ -309,6 +319,43 @@ def admin_session_digest(token: str) -> str:
         token.encode(),
         hashlib.sha256,
     ).hexdigest()
+
+
+def session_now() -> float:
+    return time.time()
+
+
+def _session_signing_key() -> bytes:
+    # Bound to the current credentials: changing ADMIN_PASSWORD (or the secret) signs
+    # everyone out, which is how a session is revoked without server-side storage.
+    credentials = hashlib.sha256(
+        f"{ADMIN_EMAIL.casefold()}\n{ADMIN_DASHBOARD_PASSWORD}".encode("utf-8")
+    ).digest()
+    return hmac.new(ADMIN_SESSION_SECRET.encode(), b"qordic-admin-session-v2" + credentials, hashlib.sha256).digest()
+
+
+def create_admin_session_token(expires_at: float) -> str:
+    payload = f"v2.{int(expires_at)}.{secrets.token_urlsafe(18)}"
+    signature = hmac.new(_session_signing_key(), payload.encode(), hashlib.sha256).hexdigest()
+    return f"{payload}.{signature}"
+
+
+def verify_admin_session_token(token: str) -> bool:
+    """Sessions are verified by signature and expiry alone, so they keep working on
+    Vercel, where each function instance has its own short-lived SQLite file."""
+    if not token or len(token) > 300:
+        return False
+    try:
+        version, expires_at, nonce, signature = token.split(".")
+        expiry = int(expires_at)
+    except ValueError:
+        return False
+    if version != "v2" or not nonce:
+        return False
+    expected = hmac.new(
+        _session_signing_key(), f"{version}.{expires_at}.{nonce}".encode(), hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(signature, expected) and expiry > session_now()
 
 
 def google_token_cipher() -> Fernet:
@@ -357,16 +404,7 @@ async def require_admin_session(request: Request) -> str:
     token = request.cookies.get(ADMIN_SESSION_COOKIE, "")
     if not token:
         raise HTTPException(status_code=401, detail="Admin session required.")
-    token_hash = admin_session_digest(token)
-    with get_db() as db:
-        row = db.execute(
-            "SELECT expires_at FROM admin_sessions WHERE token_hash=?",
-            (token_hash,),
-        ).fetchone()
-        if row and row["expires_at"] <= time.time():
-            db.execute("DELETE FROM admin_sessions WHERE token_hash=?", (token_hash,))
-            row = None
-    if not row:
+    if not verify_admin_session_token(token):
         raise HTTPException(status_code=401, detail="Admin session expired. Please sign in again.")
     return ADMIN_EMAIL
 
@@ -989,6 +1027,10 @@ origins = [
     ).split(",")
     if origin.strip()
 ]
+app.include_router(
+    build_content_router(BASE_DIR.parent, require_admin_session, require_same_origin)
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -1192,16 +1234,7 @@ async def dashboard_login(
         )
         raise HTTPException(status_code=401, detail="The email or password is incorrect.")
 
-    token = secrets.token_urlsafe(48)
-    token_hash = admin_session_digest(token)
-    now = time.time()
-    expires_at = now + ADMIN_SESSION_SECONDS
-    with get_db() as db:
-        db.execute("DELETE FROM admin_sessions WHERE expires_at<=?", (now,))
-        db.execute(
-            "INSERT INTO admin_sessions(token_hash,created_at,expires_at) VALUES(?,?,?)",
-            (token_hash, now, expires_at),
-        )
+    token = create_admin_session_token(session_now() + ADMIN_SESSION_SECONDS)
     response.set_cookie(
         key=ADMIN_SESSION_COOKIE,
         value=token,
@@ -1224,13 +1257,6 @@ async def dashboard_session(
 @app.post("/api/admin/session/logout")
 async def dashboard_logout(request: Request, response: Response) -> dict[str, bool]:
     require_same_origin(request)
-    token = request.cookies.get(ADMIN_SESSION_COOKIE, "")
-    if token and admin_dashboard_auth_is_configured():
-        with get_db() as db:
-            db.execute(
-                "DELETE FROM admin_sessions WHERE token_hash=?",
-                (admin_session_digest(token),),
-            )
     response.delete_cookie(
         key=ADMIN_SESSION_COOKIE,
         path="/",
@@ -1342,15 +1368,10 @@ async def google_oauth_callback(
             (state_hash,),
         ).fetchone()
         db.execute("DELETE FROM google_oauth_states WHERE state_hash=?", (state_hash,))
-        session_row = db.execute(
-            "SELECT expires_at FROM admin_sessions WHERE token_hash=?",
-            (session_hash,),
-        ).fetchone()
     if (
         not state_row
         or state_row["expires_at"] <= time.time()
-        or not session_row
-        or session_row["expires_at"] <= time.time()
+        or not verify_admin_session_token(session_token)
         or not hmac.compare_digest(state_row["session_hash"], session_hash)
     ):
         return RedirectResponse("/admin/login?google=invalid-state", status_code=303)

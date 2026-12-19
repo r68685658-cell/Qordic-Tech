@@ -1,3 +1,23 @@
+// Contact details and social links are edited in the admin console
+// (src/content/business.json). Everything else here is fixed brand information.
+import contact from "../content/business.json" with { type: "json" };
+
+const digits = (value = "") => value.replace(/[^\d]/g, "");
+const phoneDisplay = contact.phone.trim();
+
+export const socialPlatforms = {
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  facebook: "Facebook",
+  youtube: "YouTube",
+  x: "X (Twitter)",
+  tiktok: "TikTok",
+  github: "GitHub",
+  dribbble: "Dribbble",
+  behance: "Behance",
+  website: "Website",
+};
+
 export const businessInfo = {
   name: "Qordic Technologies",
   alternateName: "Qordic Tech",
@@ -9,9 +29,14 @@ export const businessInfo = {
   audience:
     "Its services are intended for businesses looking for digital products or support with defined workflows.",
   // Same number as the Google Business Profile, keep both identical (NAP consistency).
-  telephone: "+92-346-2641229",
-  telephoneDisplay: "+92 346 2641229",
-  whatsappUrl: "https://wa.me/923462641229",
+  telephone: phoneDisplay.replace(/\s+/g, "-"),
+  telephoneDisplay: phoneDisplay,
+  whatsappDisplay: contact.whatsapp.trim() || phoneDisplay,
+  whatsappUrl: `https://wa.me/${digits(contact.whatsapp || contact.phone)}`,
+  email: contact.email.trim(),
+  address: contact.address.trim(),
+  hours: contact.hours.trim(),
+  footerTagline: contact.footerTagline.trim(),
   country: "PK",
   countryName: "Pakistan",
   languages: ["English", "Urdu"],
@@ -36,26 +61,15 @@ export const businessInfo = {
       { "@type": "Place", name: "Worldwide" },
     ];
   },
-  // Social links shown in the footer / contact areas.
-  // `isProfile: true` entries are also published as schema.org "sameAs" (a strong
-  // brand signal for Google's Knowledge Panel). Only real profile pages belong there.
-  // TODO(owner): add Facebook / YouTube / a LinkedIn company page (linkedin.com/company/...) when available.
-  socialLinks: [
-    {
-      name: "Instagram",
-      icon: "instagram",
-      handle: "@qordictechnologies26",
-      url: "https://www.instagram.com/qordictechnologies26/",
-      isProfile: true,
-    },
-    {
-      name: "LinkedIn",
-      icon: "linkedin",
-      handle: "Qordic Technologies",
-      url: "https://www.linkedin.com/in/qordic-technologies-43a910446/",
-      isProfile: true,
-    },
-  ],
+  // Social links shown in the footer / contact areas. Every entry is a real profile
+  // page, so all are also published as schema.org "sameAs" (a Knowledge Panel signal).
+  socialLinks: contact.socialLinks.map((link) => ({
+    name: link.label || socialPlatforms[link.platform] || "Website",
+    icon: link.platform,
+    handle: link.handle,
+    url: link.url,
+    isProfile: link.platform !== "website",
+  })),
   get socialProfiles() {
     return this.socialLinks.filter((link) => link.isProfile).map((link) => link.url);
   },

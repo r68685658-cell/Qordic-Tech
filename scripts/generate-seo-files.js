@@ -31,7 +31,7 @@ function imagesFor(page) {
     const details = serviceDetails.find((item) => item.id === service?.detailsId);
     return details?.image ? [{ loc: details.image, title: details.imageAlt }] : [];
   }
-  if (page.kind === "post" && page.image) {
+  if ((page.kind === "post" || page.kind === "portfolio") && page.image) {
     return [{ loc: page.image, title: page.imageAlt }];
   }
   if (page.path === "/") {

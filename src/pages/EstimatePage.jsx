@@ -11,6 +11,7 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { PageHero } from "../components/sections/shared/PageHero.jsx";
 import { Button } from "../components/ui/Button.jsx";
+import { businessInfo } from "../data/business.js";
 import { Container } from "../components/ui/Container.jsx";
 import { Section } from "../components/ui/Section.jsx";
 import { sendInquiryEmail } from "../lib/emailjs.js";
@@ -69,7 +70,7 @@ export default function EstimatePage() {
     const text = projectType
       ? `Hello QORDIC Technologies, I would like to discuss a ${selectedProject?.label || "digital"} project.`
       : "Hello QORDIC Technologies, I would like to discuss a project.";
-    return `https://wa.me/923462641229?text=${encodeURIComponent(text)}`;
+    return `${businessInfo.whatsappUrl}?text=${encodeURIComponent(text)}`;
   }, [projectType, selectedProject]);
 
   function toggleRequirement(value) {

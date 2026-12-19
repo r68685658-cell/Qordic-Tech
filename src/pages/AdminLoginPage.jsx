@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, LoaderCircle, LockKeyhole } from "lucide-react";
 import { Button } from "../components/ui/Button.jsx";
 import { Container } from "../components/ui/Container.jsx";
@@ -7,6 +7,10 @@ import { apiUrl } from "../lib/api.js";
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Only return to private admin pages, never to an arbitrary URL.
+  const requestedNext = searchParams.get("next") || "";
+  const next = /^\/admin\/[a-z0-9/-]*$/i.test(requestedNext) ? requestedNext : "/admin/content/blog";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,7 +31,8 @@ export default function AdminLoginPage() {
       if (!response.ok) {
         throw new Error(result.detail || "Unable to sign in. Please try again.");
       }
-      navigate("/admin/dashboard", { replace: true });
+      if (next === "/admin/ai") window.location.assign(next);
+      else navigate(next, { replace: true });
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : "Unable to sign in.");
     } finally {
@@ -54,7 +59,7 @@ export default function AdminLoginPage() {
             Admin sign in
           </h1>
           <p className="mt-3 text-sm text-muted">
-            Sign in to view Qordic website and search performance.
+            Sign in to manage website content, leads and performance.
           </p>
           <form className="mt-8 grid gap-5" onSubmit={submit}>
             <label className="grid gap-2 text-sm font-semibold text-ink">

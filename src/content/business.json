@@ -1,0 +1,24 @@
+{
+  "phone": "+92 346 2641229",
+  "whatsapp": "+92 346 2641229",
+  "email": "",
+  "address": "",
+  "hours": "",
+  "footerTagline": "Qordic Tech (Qordic Technologies) offers software and business support shaped around the way your organization works.",
+  "socialLinks": [
+    {
+      "id": "2bb6a6d97d",
+      "platform": "instagram",
+      "label": "Instagram",
+      "handle": "@qordictechnologies26",
+      "url": "https://www.instagram.com/qordictechnologies26/"
+    },
+    {
+      "id": "4af3484953",
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "handle": "Qordic Technologies",
+      "url": "https://www.linkedin.com/in/qordic-technologies-43a910446/"
+    }
+  ]
+}

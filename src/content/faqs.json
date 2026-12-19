@@ -1,0 +1,86 @@
+{
+  "faqPage": [
+    {
+      "id": "6e5f6fb8d7",
+      "question": "How is pricing determined?",
+      "answer": "Pricing depends on scope, delivery approach, support requirements and the complexity of your workflows. We’ll discuss a tailored quote based on the challenge you need to solve."
+    },
+    {
+      "id": "a6fc431d80",
+      "question": "How long will my project take?",
+      "answer": "The timeline depends on your goals, the work involved and how quickly decisions are made. We’ll outline a realistic plan after understanding requirements."
+    },
+    {
+      "id": "f5d30140ff",
+      "question": "How do you approach security?",
+      "answer": "We consider security, access, data handling and testing based on the system and information involved. These questions should be part of the project conversation early on."
+    },
+    {
+      "id": "c2df9591cd",
+      "question": "What support is available after launch?",
+      "answer": "Maintenance and ongoing support can be discussed as part of the engagement, with the right coverage and communication model for your business."
+    },
+    {
+      "id": "ce50661926",
+      "question": "Who owns the code and deliverables?",
+      "answer": "Ownership and licensing terms should be clearly agreed in a project contract before work begins. Ask us to cover the specifics in your proposal."
+    },
+    {
+      "id": "c48873bb30",
+      "question": "How will we communicate during the project?",
+      "answer": "We’ll agree on the channels, update rhythm and points of contact during planning so everyone knows how decisions and progress are shared."
+    },
+    {
+      "id": "401f409340",
+      "question": "Can I request revisions or changes?",
+      "answer": "Yes. Revisions are typically agreed within the project scope, and additional work can be discussed if the project direction or requirements evolve."
+    },
+    {
+      "id": "6e2ccd64a6",
+      "question": "Can we sign an NDA?",
+      "answer": "Yes. Share your confidentiality requirements before discussing sensitive project details so the appropriate agreement can be reviewed."
+    }
+  ],
+  "home": [
+    {
+      "id": "7231b0bb10",
+      "question": "How is pricing determined?",
+      "answer": "It depends on what you need built. A landing page and a multi-user business system are very different jobs. Send us the details and we’ll reply with a written scope and quote, so you can see exactly what you’re paying for."
+    },
+    {
+      "id": "da800bc09a",
+      "question": "How long will my project take?",
+      "answer": "A simple website usually takes weeks; larger systems are delivered in phases. You’ll get a timeline with the scope. The biggest factor is often how quickly feedback comes back."
+    },
+    {
+      "id": "2c9ab1ac34",
+      "question": "How do you approach security?",
+      "answer": "We plan who can access what, how data is stored and what gets tested before launch at the start of the project, not as an afterthought."
+    },
+    {
+      "id": "1f8cfe9199",
+      "question": "What support is available after launch?",
+      "answer": "Yes. Fixes, updates and improvements after launch can be arranged monthly or as needed."
+    },
+    {
+      "id": "d439525e40",
+      "question": "Who owns the code and deliverables?",
+      "answer": "It’s written into your contract before work starts, so there are no surprises later. Tell us what you need and we’ll put it in the proposal."
+    },
+    {
+      "id": "e8e8abc02a",
+      "question": "How will we communicate?",
+      "answer": "Mostly WhatsApp and email, with calls or video meetings for reviews. You’ll have one point of contact who knows your project."
+    },
+    {
+      "id": "44eec090bf",
+      "question": "Can I request revisions or changes?",
+      "answer": "Yes. Revision rounds are agreed in the scope. If your plans change mid-project, we’ll tell you how it affects time and cost before doing the extra work."
+    },
+    {
+      "id": "3c4ffb0639",
+      "question": "Can we sign an NDA?",
+      "answer": "Yes. Mention it before sharing sensitive details and we’ll sign an NDA first."
+    }
+  ]
+}

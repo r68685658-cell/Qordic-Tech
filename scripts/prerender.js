@@ -159,7 +159,14 @@ try {
     await writeFile(destination, html, "utf8");
   }
 
-  for (const routePath of ["/admin/login", "/admin/dashboard"]) {
+  // Private pages get a prerendered shell. The content console shell (its loading
+  // screen) is served for every /admin/content/* section by a rewrite in vercel.json.
+  const privateRoutes = [
+    ["/admin/login", "admin/login"],
+    ["/admin/dashboard", "admin/dashboard"],
+    ["/admin/content/blog", "admin/content"],
+  ];
+  for (const [routePath, outputPath] of privateRoutes) {
     const helmetContext = {};
     const tree = createElement(
       HelmetProvider,
@@ -180,12 +187,12 @@ try {
     }
 
     const html = createDocument(template, markup, helmetContext.helmet, routePath);
-    const destination = path.join(outputDirectory, routePath.slice(1), "index.html");
+    const destination = path.join(outputDirectory, outputPath, "index.html");
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, html, "utf8");
   }
 
-  console.log(`Prerendered ${pages.length + 2} routes with route-specific head and page content.`);
+  console.log(`Prerendered ${pages.length + privateRoutes.length} routes with route-specific head and page content.`);
 } finally {
   await vite.close();
 }

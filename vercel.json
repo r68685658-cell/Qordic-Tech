@@ -64,6 +64,10 @@
           "destination": "/terms/index.html"
         },
         {
+          "source": "/portfolio",
+          "destination": "/portfolio/index.html"
+        },
+        {
           "source": "/services/:slug",
           "destination": "/services/:slug/index.html"
         },
@@ -74,6 +78,18 @@
         {
           "source": "/global/:slug",
           "destination": "/global/:slug/index.html"
+        },
+        {
+          "source": "/portfolio/:slug",
+          "destination": "/portfolio/:slug/index.html"
+        },
+        {
+          "source": "/admin/content",
+          "destination": "/admin/content/index.html"
+        },
+        {
+          "source": "/admin/content/:section",
+          "destination": "/admin/content/index.html"
         },
         {
           "source": "/admin/ai",
@@ -323,6 +339,11 @@
       "permanent": true
     },
     {
+      "source": "/portfolio/",
+      "destination": "/portfolio",
+      "permanent": true
+    },
+    {
       "source": "/admin/ai/",
       "destination": "/admin/ai",
       "permanent": true
@@ -360,6 +381,11 @@
     {
       "source": "/global/:slug/",
       "destination": "/global/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/:slug/",
+      "destination": "/portfolio/:slug",
       "permanent": true
     },
     {

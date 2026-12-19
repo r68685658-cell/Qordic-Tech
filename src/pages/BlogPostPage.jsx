@@ -2,41 +2,12 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, Clock } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { Accordion } from "../components/sections/shared/Accordion.jsx";
-import { Button } from "../components/ui/Button.jsx";
+import { BlogBody, headingId } from "../components/sections/blog/BlogBlocks.jsx";
 import { Container } from "../components/ui/Container.jsx";
 import { Section } from "../components/ui/Section.jsx";
 import { blogPostPath, blogPosts, formatPostDate, getBlogPost } from "../data/blog-posts.js";
 import { siteUrl } from "../data/pages.js";
 import { getServicePage, servicePagePath } from "../data/service-pages.js";
-
-function slugify(text) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function Block({ block }) {
-  switch (block.type) {
-    case "h2":
-      return <h2 id={slugify(block.text)}>{block.text}</h2>;
-    case "h3":
-      return <h3>{block.text}</h3>;
-    case "ul":
-      return <ul>{block.items.map((item) => <li key={item}>{item}</li>)}</ul>;
-    case "ol":
-      return <ol>{block.items.map((item) => <li key={item}>{item}</li>)}</ol>;
-    case "cta":
-      return (
-        <aside className="blog-cta">
-          <p>{block.text}</p>
-          <Button to={block.to}>
-            {block.label}
-            <ArrowUpRight aria-hidden="true" size={16} />
-          </Button>
-        </aside>
-      );
-    default:
-      return <p>{block.text}</p>;
-  }
-}
 
 export default function BlogPostPage({ slug }) {
   const post = getBlogPost(slug);
@@ -138,16 +109,14 @@ export default function BlogPostPage({ slug }) {
             <ul>
               {headings.map((heading) => (
                 <li key={heading.text}>
-                  <a href={`#${slugify(heading.text)}`}>{heading.text}</a>
+                  <a href={`#${headingId(heading.text)}`}>{heading.text}</a>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="blog-prose mt-10">
-            {post.body.map((block, index) => (
-              <Block block={block} key={`${block.type}-${index}`} />
-            ))}
+          <div className="mt-10">
+            <BlogBody blocks={post.body} />
           </div>
 
           {post.faqs?.length > 0 && (

@@ -102,6 +102,8 @@ test("Vercel serves admin routes from the app without indexing them", () => {
   const expectedDestinations = {
     "/admin/login": "/admin/login/index.html",
     "/admin/dashboard": "/admin/dashboard/index.html",
+    "/admin/content": "/admin/content/index.html",
+    "/admin/content/:section": "/admin/content/index.html",
   };
   for (const [route, destination] of Object.entries(expectedDestinations)) {
     const rewrite = vercelConfig.services.app.rewrites.find(
@@ -123,7 +125,7 @@ test("Vercel serves admin routes from the app without indexing them", () => {
   ));
 });
 
-for (const routePath of ["/admin/login", "/admin/dashboard"]) {
+for (const routePath of ["/admin/login", "/admin/dashboard", "/admin/content"]) {
   test(`prerenders ${routePath} as private, route-specific HTML`, async () => {
     const routeDirectory = path.join(outputDirectory, routePath.slice(1));
     const html = await readFile(path.join(routeDirectory, "index.html"), "utf8");
@@ -199,4 +201,21 @@ test("every page carries the Organization schema", async () => {
 test("prerendered pages are visible before JavaScript runs", async () => {
   const html = await routeHtml("/services");
   assert.doesNotMatch(html, /class="route-page-transition" style="opacity:0/);
+});
+
+test("unpublished blog drafts are never imported by the public site", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const sourceFiles = [];
+  async function walk(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else if (/\.(js|jsx)$/.test(entry.name)) sourceFiles.push(full);
+    }
+  }
+  await walk(path.join(projectRoot, "src"));
+  for (const file of sourceFiles) {
+    const source = await readFile(file, "utf8");
+    assert.doesNotMatch(source, /(?:from|import)\s*\(?\s*["'][^"']*blog-drafts\.json/, `${file} must not import blog drafts`);
+  }
 });

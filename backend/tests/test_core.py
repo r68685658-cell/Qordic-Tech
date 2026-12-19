@@ -229,8 +229,9 @@ def test_dashboard_session_expiration_revokes_access(monkeypatch, tmp_path):
             headers=origin,
         )
         assert login.status_code == 200
-        with main.get_db() as db:
-            db.execute("UPDATE admin_sessions SET expires_at=?", (main.time.time() - 1,))
+        assert client.get("/api/admin/session").status_code == 200
+        later = main.time.time() + main.ADMIN_SESSION_SECONDS + 1
+        monkeypatch.setattr(main, "session_now", lambda: later)
 
         assert client.get("/api/admin/session").status_code == 401
         assert client.get("/api/admin/dashboard/summary").status_code == 401
@@ -760,3 +761,237 @@ def test_project_inquiry_does_not_store_personal_data_without_admin_setup(monkey
             count = db.execute("SELECT COUNT(*) FROM project_inquiries").fetchone()[0]
 
     assert count == 0
+
+
+def test_dashboard_session_is_stateless_and_revoked_by_password_change(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+
+    with TestClient(main.app) as client:
+        client.post(
+            "/api/admin/session/login",
+            json={"email": "owner@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        # A fresh database (another Vercel instance) still accepts the signed session.
+        monkeypatch.setattr(main, "DB_PATH", tmp_path / "other-instance.sqlite3")
+        assert client.get("/api/admin/session").status_code == 200
+
+        # A tampered token is rejected.
+        token = client.cookies.get(main.ADMIN_SESSION_COOKIE)
+        client.cookies.set(main.ADMIN_SESSION_COOKIE, token[:-1] + ("0" if token[-1] != "0" else "1"))
+        assert client.get("/api/admin/session").status_code == 401
+        client.cookies.set(main.ADMIN_SESSION_COOKIE, token)
+
+        monkeypatch.setattr(main, "ADMIN_DASHBOARD_PASSWORD", "a-brand-new-admin-password")
+        assert client.get("/api/admin/session").status_code == 401
+
+
+def test_dashboard_session_also_opens_the_ai_console(monkeypatch, tmp_path):
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    monkeypatch.setattr(main, "ADMIN_PASSWORD", "")
+    origin = {"Origin": "http://testserver"}
+
+    with TestClient(main.app) as client:
+        assert client.get("/api/admin/config").status_code in (401, 503)
+        client.post(
+            "/api/admin/session/login",
+            json={"email": "owner@example.com", "password": "a-unique-admin-password"},
+            headers=origin,
+        )
+        assert client.get("/api/admin/config").status_code == 200
+        # Cookie-authenticated writes from another site are refused.
+        assert client.delete("/api/admin/conversations", headers={"Origin": "https://evil.example"}).status_code == 403
+
+
+def make_content_repo(tmp_path):
+    from app import content
+
+    root = tmp_path / "repo"
+    (root / "src" / "content").mkdir(parents=True)
+    for name, (path, _model, _label) in content.COLLECTIONS.items():
+        source = Path(__file__).resolve().parents[2] / path
+        (root / path).write_bytes(source.read_bytes())
+    return root
+
+
+def content_client(monkeypatch, tmp_path):
+    from app import content
+
+    configure_dashboard_auth(monkeypatch, tmp_path)
+    root = make_content_repo(tmp_path)
+    monkeypatch.delenv("GITHUB_CONTENT_TOKEN", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+    app = main.FastAPI()
+    app.include_router(content.build_content_router(root, main.require_admin_session, main.require_same_origin))
+    client = TestClient(app)
+    client.cookies.set(
+        main.ADMIN_SESSION_COOKIE,
+        main.create_admin_session_token(main.time.time() + 600),
+    )
+    return client, root
+
+
+def test_content_api_requires_admin_session(monkeypatch, tmp_path):
+    client, _root = content_client(monkeypatch, tmp_path)
+    client.cookies.clear()
+    assert client.get("/api/admin/content/faqs").status_code == 401
+    assert client.put("/api/admin/content/faqs", json={"data": {}}, headers={"Origin": "http://testserver"}).status_code == 401
+
+
+def test_content_api_saves_validated_content_locally_with_conflict_detection(monkeypatch, tmp_path):
+    client, root = content_client(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+
+    assert client.get("/api/admin/content/status").json()["mode"] == "local"
+    current = client.get("/api/admin/content/announcements").json()
+    assert current["data"] == []
+
+    announcement = {
+        "id": "eid-offer",
+        "enabled": True,
+        "label": "Offer",
+        "message": "20% off website projects booked this month.",
+        "linkLabel": "Get a quote",
+        "linkUrl": "/start-project",
+        "tone": "amber",
+        "startsAt": "2026-12-20T00:00:00.000Z",
+        "endsAt": "2026-12-31T23:59:00.000Z",
+        "dismissible": True,
+        "updatedAt": "2026-12-19T10:00:00.000Z",
+    }
+    saved = client.put(
+        "/api/admin/content/announcements",
+        json={"data": [announcement], "sha": current["sha"]},
+        headers=origin,
+    )
+    assert saved.status_code == 200, saved.text
+    on_disk = json.loads((root / "src/content/announcements.json").read_text(encoding="utf-8"))
+    assert on_disk[0]["message"] == announcement["message"]
+
+    # Saving again with the old version id is refused instead of overwriting.
+    stale = client.put(
+        "/api/admin/content/announcements",
+        json={"data": [], "sha": current["sha"]},
+        headers=origin,
+    )
+    assert stale.status_code == 409
+
+    # Cross-site writes are refused even with a valid session cookie.
+    assert client.put(
+        "/api/admin/content/announcements",
+        json={"data": [], "sha": saved.json()["sha"]},
+        headers={"Origin": "https://evil.example"},
+    ).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("name", "data", "message"),
+    [
+        ("announcements", [{"id": "a", "message": "Hello there", "linkUrl": "javascript:alert(1)", "linkLabel": "Go"}], "https"),
+        ("announcements", [{"id": "a", "message": "Hello there", "startsAt": "2026-12-20T00:00:00Z", "endsAt": "2026-12-10T00:00:00Z"}], "end time"),
+        ("business", {"phone": "not a phone", "footerTagline": "A tagline that is long enough", "socialLinks": []}, "phone"),
+        ("portfolio", [
+            {"id": "1", "slug": "same", "title": "First project", "summary": "A summary that is long enough."},
+            {"id": "2", "slug": "same", "title": "Second project", "summary": "A summary that is long enough."},
+        ], "unique"),
+        ("testimonials", [{"id": "1", "name": "A client", "quote": "Great work, delivered on time.", "photo": "/etc/passwd"}], "Images"),
+    ],
+)
+def test_content_api_rejects_invalid_content(monkeypatch, tmp_path, name, data, message):
+    client, _root = content_client(monkeypatch, tmp_path)
+    response = client.put(f"/api/admin/content/{name}", json={"data": data}, headers={"Origin": "http://testserver"})
+    assert response.status_code == 422
+    assert message.lower() in response.json()["detail"].lower()
+
+
+def test_content_image_upload_checks_file_type(monkeypatch, tmp_path):
+    client, root = content_client(monkeypatch, tmp_path)
+    origin = {"Origin": "http://testserver"}
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+
+    uploaded = client.post(
+        "/api/admin/content/upload",
+        files={"file": ("Cover Photo.png", png, "image/png")},
+        data={"folder": "blog"},
+        headers=origin,
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    url = uploaded.json()["url"]
+    assert url.startswith("/uploads/blog/") and url.endswith(".png") and "cover-photo" in url
+    assert (root / "public" / url.lstrip("/")).read_bytes() == png
+
+    fake = client.post(
+        "/api/admin/content/upload",
+        files={"file": ("evil.png", b"<svg onload=alert(1)>", "image/png")},
+        data={"folder": "blog"},
+        headers=origin,
+    )
+    assert fake.status_code == 415
+
+
+def test_github_store_commits_through_the_contents_api(monkeypatch):
+    from app import content
+
+    calls = []
+
+    class FakeResponse:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = json.dumps(payload)
+            self.is_success = 200 <= status_code < 300
+            self.content = b""
+
+        def json(self):
+            return self._payload
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def get(self, url, params=None, headers=None):
+            calls.append(("GET", url, params, headers))
+            encoded = content.base64.b64encode(b"[]\n").decode()
+            return FakeResponse(200, {"sha": "abc123", "encoding": "base64", "content": encoded})
+
+        async def put(self, url, json=None, headers=None):
+            calls.append(("PUT", url, json, headers))
+            if json.get("sha") == "stale":
+                return FakeResponse(409, {"message": "sha does not match"})
+            return FakeResponse(200, {"content": {"sha": "def456"}, "commit": {"html_url": "https://github.com/o/r/commit/1"}})
+
+    monkeypatch.setattr(content.httpx, "AsyncClient", FakeClient)
+    monkeypatch.setenv("GITHUB_CONTENT_TOKEN", "github_pat_test")
+    monkeypatch.setenv("GITHUB_CONTENT_REPO", "owner/site")
+    store = content.content_store(Path("."))
+    assert store.mode == "github"
+
+    import asyncio
+
+    data, sha = asyncio.run(store.read("src/content/testimonials.json"))
+    assert data == b"[]\n" and sha == "abc123"
+    result = asyncio.run(store.write("src/content/testimonials.json", b"[1]\n", "abc123", "content: test"))
+    assert result == {"sha": "def456", "commit_url": "https://github.com/o/r/commit/1"}
+    put = [call for call in calls if call[0] == "PUT"][0]
+    assert put[1].endswith("/repos/owner/site/contents/src/content/testimonials.json")
+    assert put[2]["branch"] == "main" and put[2]["sha"] == "abc123"
+    assert put[3]["Authorization"] == "Bearer github_pat_test"
+
+    with pytest.raises(content.HTTPException) as conflict:
+        asyncio.run(store.write("src/content/testimonials.json", b"[]\n", "stale", "content: test"))
+    assert conflict.value.status_code == 409
+
+
+def test_content_store_is_disabled_on_vercel_without_a_token(monkeypatch):
+    from app import content
+
+    monkeypatch.delenv("GITHUB_CONTENT_TOKEN", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    assert content.content_store(Path(".")).mode == "disabled"

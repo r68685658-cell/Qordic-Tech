@@ -3,6 +3,7 @@ import { pages } from "../../data/pages.js";
 import { Container } from "../ui/Container.jsx";
 import { Footer } from "./Footer.jsx";
 import { AIChatWidget } from "./AIChatWidget.jsx";
+import { AnnouncementBar } from "./AnnouncementBar.jsx";
 import { BrandedCursor } from "./BrandedCursor.jsx";
 import { CinematicIntro } from "./CinematicIntro.jsx";
 import { MobileQuoteBar } from "./MobileQuoteBar.jsx";
@@ -31,6 +32,7 @@ export function SiteLayout() {
       >
         Skip to content
       </a>
+      <AnnouncementBar />
       <Navbar />
       {currentPage && currentPage.path !== "/" && (
         <nav className="border-b border-line/40 py-2" aria-label="Breadcrumb">

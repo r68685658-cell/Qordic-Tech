@@ -24,6 +24,7 @@ const CATEGORIES = [
   "Pricing", "FAQs", "Project Process", "Support", "Contact Information", "Custom Knowledge",
 ];
 const EMPTY_DRAFT = { title: "", category: "Custom Knowledge", content: "", source: "" };
+const SESSION_TOKEN = "admin-session-cookie";
 
 export default function AdminAIPage() {
   const [token, setToken] = useState(() => sessionStorage.getItem("qordic-ai-admin-token") || "");
@@ -45,12 +46,25 @@ export default function AdminAIPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Signed in to the main admin console? Its session cookie opens this page too.
+  useEffect(() => {
+    if (token) return;
+    fetch(apiUrl("/api/admin/session"), { credentials: "include" })
+      .then((response) => {
+        if (response.ok) setToken(SESSION_TOKEN);
+      })
+      .catch(() => {});
+    // Runs once on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const api = async (path, options = {}) => {
     const response = await fetch(apiUrl(path), {
       ...options,
+      credentials: token === SESSION_TOKEN ? "include" : "same-origin",
       headers: {
         ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token && token !== SESSION_TOKEN ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
     });
@@ -125,6 +139,9 @@ export default function AdminAIPage() {
   };
 
   const logout = () => {
+    if (token === SESSION_TOKEN) {
+      fetch(apiUrl("/api/admin/session/logout"), { method: "POST", credentials: "include" }).catch(() => {});
+    }
     sessionStorage.removeItem("qordic-ai-admin-token");
     setToken("");
     setOverview(null);
@@ -243,7 +260,7 @@ export default function AdminAIPage() {
           <div className="qordic-admin-logo"><Bot size={28} /></div>
           <p className="qordic-admin-eyebrow">Protected workspace</p>
           <h1>QORDIC AI Management</h1>
-          <p>Sign in with the admin password configured on the AI backend.</p>
+          <p>Sign in with the admin password configured on the AI backend, or <a href="/admin/login?next=/admin/ai">use your main admin login</a>.</p>
           {error && <div className="qordic-admin-alert" role="alert">{error}</div>}
           <label>
             Admin password

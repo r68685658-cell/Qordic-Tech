@@ -6,6 +6,7 @@ import {
   BarChart3,
   CheckCircle2,
   CircleAlert,
+  FileText,
   Globe2,
   LoaderCircle,
   LogOut,
@@ -432,6 +433,10 @@ export default function AdminDashboardPage() {
             </span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
+            <Button size="small" to="/admin/content/blog">
+              <FileText size={16} aria-hidden="true" />
+              Website content
+            </Button>
             <label className="sr-only" htmlFor="date-range">Report date range</label>
             <select
               className="min-h-11 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink"
