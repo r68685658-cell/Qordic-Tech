@@ -62,6 +62,39 @@ function PublishingStatus({ status }) {
   );
 }
 
+function PublishingSetup({ status }) {
+  return (
+    <section className="admin-card max-w-3xl" role="alert">
+      <p className="flex items-center gap-2 text-lg font-bold text-ink">
+        <CircleAlert className="shrink-0 text-danger" size={20} aria-hidden="true" />
+        Publishing is not set up yet
+      </p>
+      <p className="mt-2 text-sm text-muted">
+        Content is saved to the website's GitHub repository, so the backend needs a GitHub token. This deployment reports:
+      </p>
+      <ul className="mt-3 grid gap-2">
+        {(status.problems?.length ? status.problems : [status.message]).map((problem) => (
+          <li className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-danger" key={problem}>
+            {problem}
+          </li>
+        ))}
+      </ul>
+      <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm text-muted">
+        <li>
+          In Vercel, open the project's <b className="text-ink">Settings → Environment Variables</b> and add{" "}
+          <code>GITHUB_CONTENT_TOKEN</code> (your GitHub fine-grained token) and <code>GITHUB_CONTENT_REPO</code>{" "}
+          (<code>owner/repository</code>), with the <b className="text-ink">Production</b> environment ticked.
+        </li>
+        <li>
+          Open <b className="text-ink">Deployments</b>, choose the latest one, then <b className="text-ink">⋯ → Redeploy</b>.
+          New variables only reach deployments made after they were added.
+        </li>
+        <li>Reload this page. The badge at the top turns green: “Publishing to GitHub”.</li>
+      </ol>
+    </section>
+  );
+}
+
 export default function AdminContentPage() {
   const { section } = useParams();
   const navigate = useNavigate();
@@ -159,21 +192,19 @@ export default function AdminContentPage() {
           </nav>
 
           <main className="admin-main" id="main">
-            {status?.mode === "disabled" && (
-              <p className="admin-card mb-6 flex items-start gap-3 border-amber/60 text-sm" role="alert">
-                <CircleAlert className="mt-0.5 shrink-0 text-danger" size={18} aria-hidden="true" />
-                <span>{status.message}</span>
-              </p>
+            {status?.mode === "disabled" ? (
+              <PublishingSetup status={status} />
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[40vh] items-center justify-center text-muted">
+                    <LoaderCircle className="animate-spin" size={24} aria-label="Loading section" />
+                  </div>
+                }
+              >
+                <Manager key={current.slug} />
+              </Suspense>
             )}
-            <Suspense
-              fallback={
-                <div className="flex min-h-[40vh] items-center justify-center text-muted">
-                  <LoaderCircle className="animate-spin" size={24} aria-label="Loading section" />
-                </div>
-              }
-            >
-              <Manager key={current.slug} />
-            </Suspense>
           </main>
         </div>
       </div>

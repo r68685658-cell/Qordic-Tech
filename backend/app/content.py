@@ -372,16 +372,26 @@ def blob_sha(content: bytes) -> str:
 
 
 class ContentStore:
+    """Publishing is not set up: explains exactly which setting is missing."""
+
     mode = "disabled"
 
+    def __init__(self, problems: list[str] | None = None) -> None:
+        self.problems = problems or []
+
+    @property
+    def message(self) -> str:
+        details = " ".join(self.problems)
+        return f"{DISABLED_MESSAGE} {details}".strip()
+
     def describe(self) -> dict[str, Any]:
-        return {"mode": self.mode, "writable": False}
+        return {"mode": self.mode, "writable": False, "message": self.message, "problems": self.problems}
 
     async def read(self, path: str) -> tuple[bytes, str | None]:
-        raise HTTPException(status_code=503, detail=DISABLED_MESSAGE)
+        raise HTTPException(status_code=503, detail=self.message)
 
     async def write(self, path: str, content: bytes, sha: str | None, message: str) -> dict[str, Any]:
-        raise HTTPException(status_code=503, detail=DISABLED_MESSAGE)
+        raise HTTPException(status_code=503, detail=self.message)
 
 
 DISABLED_MESSAGE = (
@@ -389,6 +399,15 @@ DISABLED_MESSAGE = (
     "Contents: read and write on the website repository) and GITHUB_CONTENT_REPO "
     "(owner/repository) to the backend environment variables, then redeploy."
 )
+
+REPO_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+
+
+def normalize_repo(value: str) -> str:
+    """Accepts owner/repo or a pasted GitHub URL such as https://github.com/owner/repo.git."""
+    value = re.sub(r"^(?:https?://)?(?:www\.)?github\.com/", "", value.strip(), flags=re.I)
+    value = value.strip("/")
+    return value[:-4] if value.lower().endswith(".git") else value
 
 
 class LocalStore(ContentStore):
@@ -515,13 +534,22 @@ class GitHubStore(ContentStore):
 
 def content_store(repo_root: Path) -> ContentStore:
     token = os.getenv("GITHUB_CONTENT_TOKEN", "").strip()
-    repo = os.getenv("GITHUB_CONTENT_REPO", "").strip()
+    raw_repo = os.getenv("GITHUB_CONTENT_REPO", "")
+    repo = normalize_repo(raw_repo)
     branch = os.getenv("GITHUB_CONTENT_BRANCH", "main").strip() or "main"
-    if token and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+    if token and REPO_PATTERN.fullmatch(repo):
         return GitHubStore(token, repo, branch)
     if os.getenv("VERCEL") != "1":
         return LocalStore(repo_root)
-    return ContentStore()
+    # Name what is wrong (never the values), so the admin knows what to fix.
+    problems = []
+    if not token:
+        problems.append("Missing: GITHUB_CONTENT_TOKEN is not set for this deployment.")
+    if not raw_repo.strip():
+        problems.append("Missing: GITHUB_CONTENT_REPO is not set for this deployment.")
+    elif not REPO_PATTERN.fullmatch(repo):
+        problems.append("Invalid: GITHUB_CONTENT_REPO must look like owner/repository, e.g. r68685658-cell/Qordic-Tech.")
+    return ContentStore(problems)
 
 
 # ---------------------------------------------------------------------------
@@ -570,11 +598,7 @@ def build_content_router(
 
     @router.get("/status")
     async def status(_: Annotated[str, Depends(require_session)]) -> dict[str, Any]:
-        store = content_store(repo_root)
-        info = store.describe()
-        if store.mode == "disabled":
-            info["message"] = DISABLED_MESSAGE
-        return info
+        return content_store(repo_root).describe()
 
     @router.post("/upload", status_code=201)
     async def upload_image(

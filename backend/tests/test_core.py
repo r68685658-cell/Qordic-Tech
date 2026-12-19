@@ -993,5 +993,43 @@ def test_content_store_is_disabled_on_vercel_without_a_token(monkeypatch):
     from app import content
 
     monkeypatch.delenv("GITHUB_CONTENT_TOKEN", raising=False)
+    monkeypatch.setenv("GITHUB_CONTENT_REPO", "owner/site")
     monkeypatch.setenv("VERCEL", "1")
-    assert content.content_store(Path(".")).mode == "disabled"
+    store = content.content_store(Path("."))
+    assert store.mode == "disabled"
+    assert "GITHUB_CONTENT_TOKEN is not set" in store.message
+    assert "GITHUB_CONTENT_REPO" not in " ".join(store.problems)
+
+
+def test_content_store_names_an_invalid_repository_setting(monkeypatch):
+    from app import content
+
+    monkeypatch.setenv("GITHUB_CONTENT_TOKEN", "github_pat_test")
+    monkeypatch.setenv("GITHUB_CONTENT_REPO", "Qordic Tech")
+    monkeypatch.setenv("VERCEL", "1")
+    store = content.content_store(Path("."))
+    assert store.mode == "disabled"
+    assert store.problems == [
+        "Invalid: GITHUB_CONTENT_REPO must look like owner/repository, e.g. r68685658-cell/Qordic-Tech."
+    ]
+    assert "github_pat_test" not in store.message
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "r68685658-cell/Qordic-Tech",
+        " https://github.com/r68685658-cell/Qordic-Tech ",
+        "https://github.com/r68685658-cell/Qordic-Tech.git",
+        "github.com/r68685658-cell/Qordic-Tech/",
+    ],
+)
+def test_content_store_accepts_a_pasted_github_url(monkeypatch, value):
+    from app import content
+
+    monkeypatch.setenv("GITHUB_CONTENT_TOKEN", "github_pat_test")
+    monkeypatch.setenv("GITHUB_CONTENT_REPO", value)
+    monkeypatch.setenv("VERCEL", "1")
+    store = content.content_store(Path("."))
+    assert store.mode == "github"
+    assert store.repo == "r68685658-cell/Qordic-Tech"
